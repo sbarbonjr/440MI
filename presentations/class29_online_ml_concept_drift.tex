@@ -614,4 +614,34 @@
 \coursefooter
 \end{frame}
 
+% ------------------------------------------------------------------ backup
+\appendix
+\begin{frame}[fragile]{Backup: an MLP trained incrementally}
+\begin{lstlisting}[style=coursepython, basicstyle=\ttfamily\fontsize{6.8}{7.7}\selectfont, aboveskip=0pt, belowskip=2pt]
+import numpy as np
+from sklearn.neural_network import MLPClassifier
+
+# Synthetic stream: two inputs, a curved boundary, 5 % noisy labels
+rng = np.random.default_rng(7)
+X = rng.uniform(-1, 1, (10_000, 2))
+y = (X[:, 1] > 0.55 * np.sin(2 * np.pi * X[:, 0])).astype(int)
+y = np.where(rng.random(len(y)) < 0.05, 1 - y, y)
+
+# One SGD step per example, with a fixed learning rate
+model = MLPClassifier((32, 32), solver="sgd", learning_rate_init=0.05,
+                      momentum=0, batch_size=1, shuffle=False, random_state=0)
+model.partial_fit(X[:1], y[:1], classes=[0, 1])   # classes: first call
+
+hits = []
+for t in range(1, len(y)):
+    x_t, y_t = X[t:t + 1], y[t:t + 1]             # keep the 2D shape
+    hits.append(model.predict(x_t)[0] == y_t[0])  # 1. test
+    model.partial_fit(x_t, y_t)                   # 2. then train
+
+print(f"all examples: {np.mean(hits):.2f}")
+print(f"last 2 000:   {np.mean(hits[-2000:]):.2f}")
+\end{lstlisting}
+{\scriptsize Output with scikit-learn 1.6: accuracy \textbf{0.83} over all examples and \textbf{0.87} over the last 2\,000. The same training rule as the online model of ``One network, three ways to train it'', on a shorter, stationary stream.}
+\end{frame}
+
 \end{document}

@@ -20,6 +20,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap, ListedColormap
+from matplotlib.patheffects import withStroke
 from river import anomaly, tree
 from sklearn.neural_network import MLPClassifier
 
@@ -152,7 +153,7 @@ def hoeffding_tree():
     y = truth(X[:, 0], X[:, 1])
     model = tree.HoeffdingTreeClassifier(grace_period=100, delta=1e-5, leaf_prediction="mc")
     g = np.linspace(0, 1, 110)
-    cmap = ListedColormap(["#DCE5EF", "#F4E3C7"])
+    cmap = ListedColormap(["#7F97B2", "#F6B24A"])           # gray-blue against orange
     fig, axes = plt.subplots(1, 3, figsize=(9.4, 3.0))
     seen = 0
     for ax, n in zip(axes, snaps):
@@ -162,7 +163,8 @@ def hoeffding_tree():
         Z = np.array([[bool(model.predict_one({"a": u, "b": v})) for u in g] for v in g])
         acc = (Z == truth(*np.meshgrid(g, g))).mean()
         ax.imshow(Z, origin="lower", extent=(0, 1, 0, 1), cmap=cmap, vmin=0, vmax=1, interpolation="nearest")
-        ax.plot(g, 0.5 + 0.3 * np.sin(2 * np.pi * g), color=RED, lw=1.5, ls="--")
+        ax.plot(g, 0.5 + 0.3 * np.sin(2 * np.pi * g), color="black", lw=2.0, ls="--",
+                path_effects=[withStroke(linewidth=4.5, foreground="white")])
         ax.set_title(f"{n:,} examples".replace(",", " ") + f"\n{model.n_leaves} leaves, {acc:.0%} of the area correct",
                      fontsize=8.6)
         ax.set_xticks([])
