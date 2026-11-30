@@ -1,11 +1,11 @@
 \input{common}
 \input{common_visual}
 \usepackage{amssymb}
-\usetikzlibrary{decorations.pathreplacing}
+\usetikzlibrary{decorations.pathreplacing,shapes.geometric}
 
-% Four parts; the progress strip on each divider uses these labels.
-\newcommand{\sectioncount}{4}
-\newcommand{\sectionlabels}{1/Online learning,2/Concept drift,3/Detection,4/Adaptation}
+% Five parts; the progress strip on each divider uses these labels.
+\newcommand{\sectioncount}{5}
+\newcommand{\sectionlabels}{1/Batch vs online,2/Stream mining,3/Concept drift,4/Detection,5/Adaptation}
 
 \title{Class 29: Online Learning and Concept Drift}
 \author{\coursename}
@@ -47,6 +47,45 @@
   \node[tile, fill=white, draw=coursegreen!70, thick, anchor=north west, minimum width=5.05cm, minimum height=0.7cm, text width=4.8cm, align=left, font=\scriptsize, inner sep=2pt] at (8.35,#1) {#5};
 }
 
+% One stage of a life-cycle diagram: x y colour icon title text
+\newcommand{\stage}[6]{%
+  \node[tile, fill=white, draw=#3, thick, anchor=north west, minimum width=2.65cm, minimum height=1.45cm] at (#1,#2) {};
+  \node[text=#3, font=\large] at (#1+1.325,#2-0.38) {\faIcon{#4}};
+  \node[font=\scriptsize\bfseries, text=courseblue] at (#1+1.325,#2-0.82) {#5};
+  \node[font=\tiny, text=coursegray] at (#1+1.325,#2-1.17) {#6};
+}
+% The header of the two columns of a comparison table
+\newcommand{\comparehead}[2]{%
+  \node[chip, anchor=north west, minimum width=5.05cm, minimum height=0.42cm, font=\tiny\bfseries] at (3.15,0) {#1};
+  \node[chip, fill=coursegreen, anchor=north west, minimum width=5.05cm, minimum height=0.42cm, font=\tiny\bfseries] at (8.35,0) {#2};
+}
+% A strip of stream elements: y first-highlighted last-highlighted colour
+\newcommand{\streamcells}[4]{%
+  \foreach \k in {0,...,19} {
+    \def\cellcol{courseice!60!courseblue!30}
+    \ifnum\k<#2\else\ifnum\k>#3\else\def\cellcol{#4}\fi\fi
+    \node[rounded corners=1pt, fill=\cellcol, minimum width=0.3cm, minimum height=0.36cm, inner sep=0pt, anchor=west] at (3.2+\k*0.36,#1) {};
+  }
+}
+
+% One reading as a dot: x y; faulty is a filled red dot, normal a hollow green ring
+\newcommand{\faultydot}[2]{\fill[coursered] (#1,#2) circle (0.075);}
+\newcommand{\normaldot}[2]{\draw[coursegreen, line width=0.9pt] (#1,#2) circle (0.062);}
+% A box of readings: x y(top-left) columns faulty normal
+\newcommand{\readings}[5]{%
+  \pgfmathtruncatemacro{\ntot}{#4+#5}
+  \foreach \k in {1,...,\ntot} {
+    \pgfmathsetmacro{\dx}{#1+mod(\k-1,#3)*0.2}
+    \pgfmathsetmacro{\dy}{#2-floor((\k-1)/#3)*0.2}
+    \ifnum\k>#4 \normaldot{\dx}{\dy}\else \faultydot{\dx}{\dy}\fi
+  }
+}
+% A horizontal bar of the evidence slide: x y length colour label
+\newcommand{\evbar}[5]{%
+  \fill[#4, rounded corners=1.5pt] (#1,#2-0.17) rectangle (#1+#3,#2+0.17);
+  \node[anchor=west, font=\tiny, text=coursegray] at (#1+#3+0.08,#2) {#5};
+}
+
 \begin{document}
 
 % ------------------------------------------------------------------ title
@@ -56,16 +95,16 @@
 \begin{cframe}{Roadmap and goals}{\cterm{Online learning}{updating a model one observation at a time, as the data arrive.}\cterm{Concept drift}{a change over time of the data-generating process.}}
 \centering
 \begin{tikzpicture}
-\foreach \i/\col/\ico/\ttl/\txt in {0/courseblue/stream/Online learning/{Batch versus incremental models; prequential evaluation.}, 1/courseblue/random/Concept drift/{Virtual and real drift; four temporal patterns.}, 2/coursered/search/Detection/{ADWIN on the error stream, and drift reports.}, 3/coursegreen/sync-alt/Adaptation/{What the model does once drift is detected.}} {
-  \pgfmathsetmacro{\x}{\i*3.4}
-  \node[tile, fill=white, draw=\col, thick, anchor=north west, minimum width=3.2cm, minimum height=2.55cm] at (\x,0) {};
+\foreach \i/\col/\ico/\ttl/\txt in {0/courseblue/balance-scale/{Batch vs online}/{Life cycles, costs, and evaluation.}, 1/courseblue/stream/{Stream mining}/{Windows, summaries, trees, and algorithms.}, 2/courseblue/random/{Concept drift}/{Virtual and real drift; four temporal patterns.}, 3/coursered/search/Detection/{ADWIN on the error stream, and drift reports.}, 4/coursegreen/sync-alt/Adaptation/{What the model does once drift is detected.}} {
+  \pgfmathsetmacro{\x}{\i*2.72}
+  \node[tile, fill=white, draw=\col, thick, anchor=north west, minimum width=2.55cm, minimum height=2.55cm] at (\x,0) {};
   \node[circle, fill=\col, text=white, minimum size=0.5cm, inner sep=0, font=\small\bfseries] at (\x+0.4,-0.45) {\the\numexpr\i+1\relax};
-  \node[anchor=west, text width=1.7cm, align=left, font=\footnotesize\bfseries, text=courseblue, inner sep=0pt] at (\x+0.8,-0.45) {\ttl};
-  \node[text=\col!70, font=\Large] at (\x+2.8,-0.45) {\faIcon{\ico}};
-  \node[anchor=north west, text width=2.8cm, align=left, font=\scriptsize, inner sep=0pt] at (\x+0.2,-1.0) {\txt};
+  \node[text=\col!70, font=\Large] at (\x+2.1,-0.45) {\faIcon{\ico}};
+  \node[anchor=west, text width=2.3cm, align=left, font=\footnotesize\bfseries, text=courseblue, inner sep=0pt] at (\x+0.15,-1.0) {\ttl};
+  \node[anchor=north west, text width=2.25cm, align=left, font=\scriptsize, inner sep=0pt] at (\x+0.15,-1.3) {\txt};
 }
 \node[anchor=west, font=\tiny\bfseries, text=coursegold!65!black] at (0,-2.85) {WHAT YOU WILL BE ABLE TO DO};
-\foreach \x/\y/\ico/\t in {0/-3.0/balance-scale/{Choose between batch retraining and online learning for a given system.}, 6.8/-3.0/redo-alt/{Evaluate a streaming model prequentially, without a held-out set.}, 0/-3.75/random/{Distinguish virtual from real drift, and the four temporal patterns.}, 6.8/-3.75/search/{Explain how ADWIN decides that the mean of a stream has changed.}, 0/-4.5/chart-line/{Read a detection delay and a false-alarm count from an experiment.}, 6.8/-4.5/sync-alt/{Select an adaptation strategy, and avoid the reset loop.}} {
+\foreach \x/\y/\ico/\t in {0/-3.0/balance-scale/{Choose between batch retraining and online learning for a given system.}, 6.8/-3.0/redo-alt/{Evaluate a streaming model prequentially, without a held-out set.}, 0/-3.75/random/{Distinguish virtual from real drift, and the four temporal patterns.}, 6.8/-3.75/search/{Explain how ADWIN decides that the mean of a stream has changed.}, 0/-4.5/chart-line/{Read a detection delay and a false-alarm count from an experiment.}, 6.8/-4.5/sync-alt/{Select an adaptation strategy, and avoid the reset loop.}, 0/-5.25/stream/{Pick a window, a summary, and a learner that respect stream constraints.}} {
   \node[circle, fill=courseblue, text=white, minimum size=0.45cm, inner sep=0, font=\scriptsize] at (\x+0.3,\y-0.3) {\faIcon{\ico}};
   \node[anchor=west, text width=5.8cm, align=left, font=\scriptsize, inner sep=0pt] at (\x+0.7,\y-0.3) {\t};
 }
@@ -91,7 +130,7 @@
 \end{cframe}
 
 % ================================================================== PART 1
-\sectiondivider{1}{Online learning}{stream}{}{$\bullet$\ Why a validated model becomes obsolete\\[3pt]$\bullet$\ Offline versus online learning, and prequential evaluation\\[3pt]$\bullet$\ The streaming learning loop in River}
+\sectiondivider{1}{Batch vs online}{balance-scale}{}{$\bullet$\ Why a validated model becomes obsolete\\[3pt]$\bullet$\ Two life cycles, compared criterion by criterion\\[3pt]$\bullet$\ Prequential evaluation, cost, and accuracy on a drifting stream\\[3pt]$\bullet$\ The streaming learning loop in River}
 
 \begin{cframe}{Why a validated model becomes obsolete}{\cterm{Data-generating process}{the mechanism, physical or social, that produces the observations and their labels.}}
 \centering
@@ -105,19 +144,84 @@
 \coursefooter
 \end{cframe}
 
-\begin{cframe}{Offline versus online learning}{\cterm{Prequential evaluation}{test-then-train: each observation first tests the model and only then updates it.}}
+\begin{cframe}{Two life cycles}{\cterm{Epoch}{one complete pass of a training algorithm over the dataset.}\cterm{Model snapshot}{a frozen, versioned copy of a trained model.}}
 \centering
 \begin{tikzpicture}
-\node[tileblue, anchor=north west, minimum width=6.6cm, minimum height=2.65cm] at (0,0) {};
-\badge{0.6}{-0.55}{courseblue}{database}
-\node[anchor=west, font=\small\bfseries, text=courseblue] at (1.15,-0.55) {Offline (batch)};
-\node[anchor=north west, text width=6.1cm, align=left, font=\scriptsize, inner sep=0pt] at (0.25,-1.05) {$\bullet$\ Trained once on a fixed dataset $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{n}$.\\[3pt]$\bullet$\ Benchmarked on a held-out test set.\\[3pt]$\bullet$\ Adapts only through periodic retraining.};
-\node[tilegreen, anchor=north west, minimum width=6.6cm, minimum height=2.65cm] at (6.8,0) {};
-\badge{7.4}{-0.55}{coursegreen}{stream}
-\node[anchor=west, font=\small\bfseries, text=courseblue] at (7.95,-0.55) {Online (incremental)};
-\node[anchor=north west, text width=6.1cm, align=left, font=\scriptsize, inner sep=0pt] at (7.05,-1.05) {$\bullet$\ Updated after each observation $(\mathbf{x}_t, y_t)$, with constant memory.\\[3pt]$\bullet$\ Operates directly on unbounded data streams.\\[3pt]$\bullet$\ Adapts continuously to change.};
-\node[tilegold, anchor=north west, minimum width=13.4cm, minimum height=1.35cm, text width=12.8cm, align=left, font=\footnotesize] at (0,-2.85) {{\bfseries\goldink\faIcon{redo-alt}\ Prequential evaluation.} At time $t$ the model $f_{t-1}$ predicts $\hat{y}_t = f_{t-1}(\mathbf{x}_t)$, the loss $\ell(y_t, \hat{y}_t)$ is accumulated, and only then is $f_t$ obtained from $(\mathbf{x}_t, y_t)$. Every prediction is therefore made on an unseen observation, and no held-out set is required.};
-\keyidea{-4.35}{The stream is both the training set and the test set; their order in time is what keeps the evaluation honest.}
+\node[anchor=west, font=\tiny\bfseries, text=courseblue] at (0,0.2) {OFFLINE (BATCH): LEARN FIRST, THEN SERVE A FROZEN MODEL};
+\stage{0}{0}{courseblue}{database}{Collect}{a finite dataset $\mathcal{D}$}
+\stage{3.58}{0}{courseblue}{cogs}{Train}{many epochs over $\mathcal{D}$}
+\stage{7.16}{0}{courseblue}{vial}{Validate}{held-out test set}
+\stage{10.74}{0}{coursegray}{snowflake}{Serve}{a model snapshot}
+\foreach \x in {2.73,6.31,9.89} {\draw[arrowgold] (\x,-0.72) -- (\x+0.77,-0.72);}
+\draw[arrowgray, dashed] (12.05,-1.5) -- (12.05,-1.82) -- (1.32,-1.82) -- (1.32,-1.5);
+\node[font=\tiny\itshape, text=coursegray, fill=white, inner sep=1.5pt] at (6.7,-1.82) {retrain later, on a new dataset};
+\node[anchor=west, font=\tiny\bfseries, text=coursegreen] at (0,-2.2) {ONLINE (INCREMENTAL): SERVING AND LEARNING ARE ONE LOOP};
+\stage{0}{-2.4}{coursegreen}{stream}{Arrive}{one observation $\mathbf{x}_t$}
+\stage{3.58}{-2.4}{coursegreen}{eye}{Predict}{with $f_{t-1}$}
+\stage{7.16}{-2.4}{coursegreen}{tag}{Label}{$y_t$, possibly delayed}
+\stage{10.74}{-2.4}{coursegreen}{graduation-cap}{Update}{$f_t$, then discard $\mathbf{x}_t$}
+\foreach \x in {2.73,6.31,9.89} {\draw[arrowgreen] (\x,-3.12) -- (\x+0.77,-3.12);}
+\draw[arrowgreen] (12.05,-3.9) -- (12.05,-4.22) -- (1.32,-4.22) -- (1.32,-3.9);
+\node[font=\tiny\itshape, text=coursegreen, fill=white, inner sep=1.5pt] at (6.7,-4.22) {next observation, immediately};
+\keyidea{-4.65}{In batch learning the model is a product of a dataset; in online learning it is a state that evolves with the stream.}
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
+\begin{cframe}{Offline and online, criterion by criterion}{\cterm{One-pass learning}{each observation is processed once and not stored.}\cterm{Label latency}{the time between a prediction and the arrival of its true label.}}
+\centering
+\begin{tikzpicture}
+\comparehead{OFFLINE (BATCH)}{ONLINE (INCREMENTAL)}
+\comparerow{-0.52}{database}{Data}{Finite, stored, available all at once.}{Unbounded, arriving in time order.}
+\comparerow{-1.28}{redo-alt}{Passes}{Many; examples can be shuffled.}{One-pass learning; order matters.}
+\comparerow{-2.04}{memory}{Memory}{Grows with the dataset.}{Bounded: only the model state is kept.}
+\comparerow{-2.80}{clock}{Cost of update}{A full retraining: minutes to days.}{One small step per observation.}
+\comparerow{-3.56}{vial}{Evaluation}{Hold-out or cross-validation.}{Prequential, over time.}
+\comparerow{-4.32}{tag}{Labels}{Collected before training.}{Needed soon: label latency delays learning.}
+\comparerow{-5.08}{cubes}{Models}{Wide choice, including deep networks.}{Linear models, trees, incremental ensembles.}
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
+\begin{cframe}{Prequential evaluation}{\cterm{Prequential evaluation}{test-then-train: each observation first tests the model and only then updates it.}}
+\centering
+\begin{tikzpicture}
+\node[anchor=west, font=\tiny\bfseries, text=courseblue] at (0,0.15) {HOLD-OUT (BATCH): ONE CUT, ONE SCORE};
+\node[chip, anchor=west, minimum width=9.4cm, minimum height=0.6cm] at (0,-0.35) {\faIcon{graduation-cap}\ train};
+\node[chip, fill=coursegold, anchor=west, minimum width=3.9cm, minimum height=0.6cm] at (9.5,-0.35) {\faIcon{vial}\ test};
+\node[anchor=west, font=\tiny\bfseries, text=coursegreen] at (0,-1.0) {PREQUENTIAL (ONLINE): EVERY OBSERVATION IS TESTED, THEN LEARNED};
+\foreach \k in {0,...,5} {
+  \pgfmathsetmacro{\x}{\k*2.26}
+  \node[chip, fill=coursegold, anchor=west, minimum width=0.95cm, minimum height=0.6cm, font=\tiny\bfseries] at (\x,-1.5) {test};
+  \node[chip, fill=coursegreen, anchor=west, minimum width=0.95cm, minimum height=0.6cm, font=\tiny\bfseries] at (\x+1.0,-1.5) {train};
+  \node[font=\tiny, text=coursegray] at (\x+0.98,-2.0) {$(\mathbf{x}_{\the\numexpr\k+1\relax}, y_{\the\numexpr\k+1\relax})$};
+}
+\draw[arrowgray] (0,-2.35) -- (13.4,-2.35) node[midway, below, font=\tiny\itshape] {time};
+\node[tilegold, anchor=north west, minimum width=13.4cm, minimum height=1.35cm, text width=12.8cm, align=left, font=\footnotesize] at (0,-2.9) {At time $t$ the model $f_{t-1}$ predicts $\hat{y}_t = f_{t-1}(\mathbf{x}_t)$, the loss $\ell(y_t, \hat{y}_t)$ is accumulated, and only then is $f_t$ obtained from $(\mathbf{x}_t, y_t)$. Every prediction is made on an unseen observation, so no held-out set is required.};
+\keyidea{-4.45}{The stream is both the training set and the test set; their order in time is what keeps the evaluation honest.}
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
+\begin{cframe}{The cost of staying up to date}{\cterm{Full-history retraining}{training again, from scratch, on all the data collected so far.}}
+\centering
+\begin{tikzpicture}
+\node[tile, fill=courseice, anchor=north west, minimum width=13.4cm, minimum height=0.75cm, text width=13.0cm, align=left, font=\scriptsize] at (0,0.1) {{\bfseries\color{courseblue}\faIcon{question-circle}\ Scenario.} 100\,000 examples arrive. \textbf{Batch} retrains from scratch every 10\,000, on all data so far; \textbf{online} updates once per example. How much training work is done?};
+\node[anchor=north west, inner sep=0pt] at (0,-0.8) {\includegraphics[width=13.4cm]{images/class29_cost.pdf}};
+\node[tileblue, anchor=north west, minimum width=6.6cm, minimum height=1.15cm, text width=6.2cm, align=left, font=\scriptsize] at (0,-5.2) {{\bfseries\color{courseblue}\faIcon{database}\ Batch.} Old data are processed again at every retraining (quadratic growth), and all 100\,000 examples must be stored.};
+\node[tilegreen, anchor=north west, minimum width=6.6cm, minimum height=1.15cm, text width=6.2cm, align=left, font=\scriptsize] at (6.8,-5.2) {{\bfseries\color{coursegreen}\faIcon{stream}\ Online.} Each example is processed once (linear growth) and then discarded, but the service must keep up with arrivals.};
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
+\begin{cframe}{One network, three ways to train it}{\cterm{Multilayer perceptron}{a neural network with layers of units between inputs and output.}\cterm{Upper bound}{here, the accuracy of batch training when its data match the current concept.}}
+\centering
+\begin{tikzpicture}
+\node[anchor=north west, inner sep=0pt] at (0,0.1) {\includegraphics[width=13.4cm]{images/class29_three_learners.pdf}};
+\node[tile, fill=white, draw=coursegray, thick, anchor=north west, minimum width=4.35cm, minimum height=1.1cm, text width=4.05cm, align=left, font=\scriptsize, inner sep=3pt] at (0,-3.95) {{\bfseries\color{courseblue}Frozen: mean 0.51.} At the upper bound until the first drift.};
+\node[tilegold, anchor=north west, minimum width=4.35cm, minimum height=1.1cm, text width=4.05cm, align=left, font=\scriptsize, inner sep=3pt] at (4.52,-3.95) {{\bfseries\color{courseblue}Periodic: mean 0.78.} High when fresh, poor until the next retraining (window: 2\,000).};
+\node[tilegreen, anchor=north west, minimum width=4.35cm, minimum height=1.1cm, text width=4.05cm, align=left, font=\scriptsize, inner sep=3pt] at (9.05,-3.95) {{\bfseries\color{courseblue}Online: mean 0.85.} Lower plateau, but it recovers without a schedule.};
+\node[tilegold, anchor=north west, minimum width=13.4cm, minimum height=0.6cm, text width=13.0cm, align=left, font=\scriptsize, inner sep=3pt] at (0,-5.18) {{\bfseries\goldink\faIcon{balance-scale}\ Trade-off.} Batch buys a higher accuracy while the concept holds; online gives up part of it to adapt sooner.};
 \end{tikzpicture}
 \coursefooter
 \end{cframe}
@@ -143,27 +247,253 @@
 \end{cframe}
 
 % ================================================================== PART 2
-\sectiondivider{2}{Concept drift}{random}{an online model learns from every observation, and is evaluated prequentially on the same stream.}{$\bullet$\ Definition: virtual and real drift\\[3pt]$\bullet$\ Four temporal patterns of drift\\[3pt]$\bullet$\ Drift in the two running cases}
+\sectiondivider{2}{Stream mining}{stream}{an online model is updated one observation at a time, and is evaluated prequentially.}{$\bullet$\ The constraints of mining a data stream\\[3pt]$\bullet$\ Windows and summaries: what to remember\\[3pt]$\bullet$\ Hoeffding trees and the main stream algorithms}
 
-\begin{cframe}{What is concept drift?}{\cterm{Covariate shift}{a change of the input distribution $P(\mathbf{x})$ only.}}
+\begin{cframe}{What is data stream mining?}{\cterm{Data stream}{a potentially unbounded sequence of observations that arrive over time, at a rate the system does not control.}\cterm{Synopsis}{a small summary of the stream, kept in place of the raw data.}}
 \centering
 \begin{tikzpicture}
-\node[tileblue, anchor=north west, minimum width=13.4cm, minimum height=1.35cm, text width=12.8cm, align=center] at (0,0) {{\bfseries\color{courseblue}Concept drift} is a change over time of the joint distribution:\quad $P_t(\mathbf{x}, y) \neq P_{t+\Delta}(\mathbf{x}, y)$, \quad with \quad $P(\mathbf{x}, y) = P(\mathbf{x})\,P(y \mid \mathbf{x})$.};
-\infotile{0}{-1.55}{6.6}{2.1}{tilegold}{coursegold}{arrows-alt}{Virtual drift}{$P(\mathbf{x})$ changes, $P(y \mid \mathbf{x})$ does not (covariate shift). The boundary stays correct, but is used where training samples were scarce.}
-\infotile{6.8}{-1.55}{6.6}{2.1}{tilered}{coursered}{exchange-alt}{Real drift}{$P(y \mid \mathbf{x})$ changes. The learned decision function becomes incorrect, whether or not the inputs change.}
-\warning{-3.85}{exclamation-triangle}{Caution.}{A model trained before a real drift may still produce confident predictions that are systematically wrong. Drift is a change of the process, not noise in individual readings.}
+\fill[courseice] (0,-0.2) rectangle (4.2,-1.4);
+\foreach \k/\op in {0/20, 1/30, 2/42, 3/56, 4/70, 5/85, 6/100} {
+  \node[rounded corners=2pt, fill=courseblue!\op, minimum width=0.42cm, minimum height=0.62cm, inner sep=0pt] at (0.4+\k*0.57,-0.8) {};
+}
+\node[font=\tiny\itshape, text=coursegray] at (2.1,-1.65) {unbounded stream};
+\draw[arrowgold] (4.3,-0.8) -- (5.0,-0.8);
+\node[tile, fill=courseblue, text=white, anchor=north west, minimum width=3.6cm, minimum height=1.5cm, text width=3.3cm, align=center] at (5.1,-0.05) {{\large\faIcon{microchip}}\\[2pt]{\bfseries\scriptsize Stream algorithm}\\{\tiny model $+$ synopsis in bounded memory}};
+\draw[arrowgold] (8.8,-0.8) -- (9.5,-0.8);
+\node[tilegreen, anchor=north west, minimum width=3.8cm, minimum height=1.5cm, text width=3.5cm, align=center] at (9.6,-0.05) {{\large\color{coursegreen}\faIcon{lightbulb}}\\[2pt]{\bfseries\scriptsize\color{courseblue}Answers at any time}\\{\tiny predictions, clusters, counts, alerts}};
+\node[anchor=west, font=\tiny\bfseries, text=coursegold!65!black] at (0,-2.05) {FOUR CONSTRAINTS (BIFET ET AL., 2010)};
+\infotile{0}{-2.25}{3.25}{2.0}{tileblue}{courseblue}{eye}{One example at a time}{Inspect each observation at most once.}
+\infotile{3.38}{-2.25}{3.25}{2.0}{tileblue}{courseblue}{memory}{Limited memory}{It does not grow with the length of the stream.}
+\infotile{6.76}{-2.25}{3.25}{2.0}{tileblue}{courseblue}{stopwatch}{Limited time}{Process faster than the data arrive.}
+\infotile{10.15}{-2.25}{3.25}{2.0}{tilegreen}{coursegreen}{bolt}{Anytime}{Be ready to predict at every moment.}
+\keyidea{-4.55}{Exact answers would require all the data; stream mining trades a controlled approximation for bounded resources.}
 \end{tikzpicture}
 \coursefooter
 \end{cframe}
 
+\begin{cframe}{Windows: which past counts?}{\cterm{Window}{the part of the stream that contributes to the current answer.}\cterm{Fading factor}{a weight $\alpha^{\text{age}}$, with $0<\alpha<1$, that reduces the influence of old observations.}}
+\centering
+\begin{tikzpicture}
+\foreach \y/\ico/\ttl/\txt in {0/flag/Landmark/{everything since a fixed starting point}, -1.05/arrows-alt-h/Sliding/{the last $w$ observations}, -2.1/th-large/Tumbling/{consecutive, non-overlapping blocks}, -3.15/adjust/Damped/{all, with weights that fade with age}} {
+  \node[chip, fill=courseice, text=courseblue, anchor=west, minimum width=2.9cm, minimum height=0.72cm, font=\scriptsize\bfseries] at (0,\y-0.35) {\faIcon{\ico}\ \ttl};
+  \node[anchor=west, text width=2.9cm, align=left, font=\scriptsize] at (10.5,\y-0.35) {\txt};
+}
+\streamcells{-0.35}{4}{19}{courseblue}
+\draw[coursegold, line width=1.8pt] (4.61,0.0) -- (4.61,-0.7);
+\streamcells{-1.4}{13}{19}{coursegreen}
+\draw[coursegreen, thick, rounded corners=2pt] (7.84,-1.12) rectangle (10.42,-1.68);
+\streamcells{-2.45}{0}{4}{courseblue!35}
+\foreach \a/\col in {5/courseblue!60, 10/courseblue!80, 15/courseblue} {
+  \foreach \k in {0,...,4} {
+    \node[rounded corners=1pt, fill=\col, minimum width=0.3cm, minimum height=0.36cm, inner sep=0pt, anchor=west] at ({3.2+(\a+\k)*0.36},-2.45) {};
+  }
+}
+\foreach \a in {0,5,10,15} {\draw[coursegold, thick, rounded corners=2pt] ({3.17+\a*0.36},-2.17) rectangle ({3.17+(\a+5)*0.36-0.06},-2.73);}
+\foreach \k in {0,...,19} {
+  \pgfmathtruncatemacro{\op}{8+92*pow(0.84,19-\k)}
+  \node[rounded corners=1pt, fill=coursered!\op, minimum width=0.3cm, minimum height=0.36cm, inner sep=0pt, anchor=west] at (3.2+\k*0.36,-3.5) {};
+}
+\draw[arrowgray] (3.2,-4.05) -- (10.4,-4.05);
+\node[font=\tiny\itshape, text=coursegray] at (3.6,-4.25) {oldest};
+\node[font=\tiny\itshape, text=coursegray] at (10.0,-4.25) {newest};
+\keyidea{-4.55}{A short memory adapts quickly but is noisy; a long memory is stable but slow to forget an obsolete concept. ADWIN chooses the length from the data.}
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
+\begin{cframe}{Summaries: remembering without storing}{\cterm{Reservoir sampling}{a uniform random sample of fixed size $k$ from a stream of unknown length (Vitter, 1985).}}
+\centering
+\begin{tikzpicture}
+\foreach \x/\col in {0/courseblue, 6.8/coursegold} {
+  \node[tile, fill=white, draw=\col, thick, anchor=north west, minimum width=6.6cm, minimum height=4.4cm] at (\x,0) {};
+}
+% running statistics
+\badge{0.6}{-0.55}{courseblue}{calculator}
+\node[anchor=west, font=\footnotesize\bfseries, text=courseblue] at (1.1,-0.55) {Running statistics};
+\node[anchor=north, font=\scriptsize, text width=6.2cm, align=center, inner sep=0pt] at (3.3,-1.1) {$\mu_t = \mu_{t-1} + \dfrac{x_t - \mu_{t-1}}{t}$\\[5pt]$M_t = M_{t-1} + (x_t - \mu_{t-1})(x_t - \mu_t)$\\[5pt]$s_t^2 = M_t / (t-1)$};
+\node[anchor=north west, font=\scriptsize, text width=6.1cm, align=left] at (0.2,-3.2) {Welford's update: exact mean and variance from three numbers.};
+% reservoir
+\badge{7.4}{-0.55}{coursegold}{random}
+\node[anchor=west, font=\footnotesize\bfseries, text=courseblue] at (7.9,-0.55) {Reservoir sample};
+\foreach \k in {0,...,7} {\fill[courseblue!25] (8.2+\k*0.44,-1.55) circle (0.13);}
+\fill[coursered] (11.72,-1.55) circle (0.15);
+\draw[arrowred] (11.72,-1.75) -- (10.95,-2.35);
+\foreach \k in {0,...,4} {\node[draw=coursegold, thick, fill=coursegold!20, minimum size=0.42cm, inner sep=0pt] at (8.95+\k*0.5,-2.62) {};}
+\node[anchor=north west, font=\scriptsize, text width=6.1cm, align=left] at (7.0,-3.2) {Item $t > k$ enters with probability $k/t$, replacing a random one: all items are equally likely to be kept.};
+\keyidea{-4.6}{A synopsis has a size chosen in advance: more memory buys a smaller error, independently of how long the stream runs.}
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
+\begin{cframe}{Hoeffding trees: when is there enough evidence?}{\cterm{Hoeffding tree}{an incremental tree that splits a leaf once the choice of attribute is statistically safe (Domingos and Hulten, 2000).}\cterm{Information gain}{the reduction of class entropy obtained by a split.}}
+\centering
+\begin{tikzpicture}
+\node[tileblue, anchor=north west, minimum width=7.9cm, minimum height=2.85cm, text width=7.5cm, align=left, font=\scriptsize, inner sep=3pt] at (0,0.1) {{\bfseries\color{courseblue}\faIcon{code-branch}\ The split rule.} After $n$ observations at a leaf, split if\\[2pt]
+\centering $G_{\text{best}} - G_{\text{second}} > \epsilon, \qquad \epsilon = \sqrt{\dfrac{R^2 \ln(1/\delta)}{2n}}$\\[3pt]
+\raggedright $G$: gain of an attribute; $R$: its range (1 for two classes); $\delta$: tolerated probability of a wrong choice.};
+\node[anchor=north west, inner sep=0pt] at (8.3,0.15) {\includegraphics[width=5.1cm]{images/class29_hoeffding_bound.pdf}};
+\foreach \x/\ico/\ttl/\txt/\col in {0/inbox/Route/{down to its leaf}/courseblue, 3.58/plus/Count/{update the leaf statistics}/courseblue, 7.16/question/Test/{is the gap $> \epsilon$?}/coursegold, 10.74/code-branch/Split/{two new leaves}/coursegreen} {
+  \stage{\x}{-3.0}{\col}{\ico}{\ttl}{\txt}
+}
+\foreach \x in {2.73,6.31,9.89} {\draw[arrowgold] (\x,-3.72) -- (\x+0.77,-3.72);}
+\keyidea{-4.65}{No example is stored, and the bound shrinks as $1/\sqrt{n}$: a clear winner splits early, a close contest waits.}
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
+\begin{cframe}{Worked example (1/4): a leaf only counts}{\cterm{Sufficient statistics}{the counts that are enough to compare the attributes, without keeping the examples.}}
+\centering
+\begin{tikzpicture}
+\node[tile, fill=courseice, anchor=north west, minimum width=13.4cm, minimum height=0.75cm, text width=13.0cm, align=left, font=\scriptsize] at (0,0.1) {{\bfseries\color{courseblue}\faIcon{industry}\ Task.} Is a pasteurization reading faulty or normal? Two questions are available: \textbf{A}, is the temperature low? \textbf{B}, is the flow high?};
+\node[anchor=west, font=\tiny\bfseries, text=coursegray] at (0,-1.0) {100 READINGS HAVE ARRIVED};
+\node[tileblue, anchor=north west, minimum width=4.6cm, minimum height=2.4cm] at (0,-1.2) {};
+\readings{0.4}{-1.5}{20}{50}{50}
+\faultydot{0.55}{-2.85} \node[anchor=west, font=\scriptsize] at (0.65,-2.85) {50 faulty};
+\normaldot{2.55}{-2.85} \node[anchor=west, font=\scriptsize] at (2.65,-2.85) {50 normal};
+\draw[arrowgold, line width=1.4pt] (4.8,-2.4) -- (5.9,-2.4) node[midway, above, font=\tiny\bfseries] {count};
+\node[anchor=west, font=\tiny\bfseries, text=coursegray] at (6.1,-1.0) {WHAT THE LEAF KEEPS: EIGHT COUNTERS};
+\foreach \x/\q/\yf/\yn/\nf/\nn in {6.1/A: temperature low?/40/12/10/38, 9.85/B: flow high?/32/17/18/33} {
+  \node[tile, fill=white, draw=courseblue!55, thick, anchor=north west, minimum width=3.55cm, minimum height=2.4cm] at (\x,-1.2) {};
+  \node[font=\scriptsize\bfseries, text=courseblue] at (\x+1.775,-1.5) {\q};
+  \faultydot{\x+1.55}{-1.95} \normaldot{\x+2.65}{-1.95}
+  \foreach \y/\ans/\f/\n in {-2.4/yes/\yf/\yn, -2.95/no/\nf/\nn} {
+    \node[font=\scriptsize\bfseries] at (\x+0.55,\y) {\ans};
+    \node[chip, fill=coursered!12, text=coursered, minimum width=0.85cm] at (\x+1.55,\y) {\f};
+    \node[chip, fill=coursegreen!12, text=coursegreen, minimum width=0.85cm] at (\x+2.65,\y) {\n};
+  }
+}
+\keyidea{-4.15}{Each reading increases one counter per question and is then discarded: the memory is the same after a million readings.}
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
+\begin{cframe}{Worked example (2/4): which question separates better?}{\cterm{Purity}{how strongly one class dominates a group; information gain measures how much a question increases it.}}
+\centering
+\begin{tikzpicture}
+\foreach \x/\col/\ttl in {0/coursegreen/A: temperature low?, 6.8/coursegray/B: flow high?} {
+  \node[tile, fill=white, draw=\col, thick, anchor=north west, minimum width=6.6cm, minimum height=3.55cm] at (\x,0.1) {};
+  \node[font=\footnotesize\bfseries, text=courseblue] at (\x+3.3,-0.25) {\ttl};
+  \node[chip, fill=courseice, text=courseblue, font=\scriptsize\bfseries] at (\x+1.7,-0.8) {yes};
+  \node[chip, fill=courseice, text=courseblue, font=\scriptsize\bfseries] at (\x+4.9,-0.8) {no};
+  \draw[courseice!60!courseblue, dashed] (\x+3.3,-0.65) -- (\x+3.3,-2.55);
+}
+\readings{0.8}{-1.3}{10}{40}{12}
+\readings{4.0}{-1.3}{10}{10}{38}
+\readings{7.6}{-1.3}{10}{32}{17}
+\readings{10.8}{-1.3}{10}{18}{33}
+\node[chip, fill=coursegreen, font=\scriptsize\bfseries] at (3.3,-2.95) {\faIcon{check}\ each group mostly one class};
+\node[chip, fill=coursegray, font=\scriptsize\bfseries] at (10.1,-2.95) {\faIcon{random}\ two mixed groups};
+\faultydot{5.3}{-3.75} \node[anchor=west, font=\scriptsize] at (5.4,-3.75) {faulty};
+\normaldot{7.2}{-3.75} \node[anchor=west, font=\scriptsize] at (7.3,-3.75) {normal};
+\keyidea{-4.2}{So far A looks clearly better than B. But is this a real advantage, or luck in the first 100 readings?}
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
+\begin{cframe}{Worked example (3/4): is the evidence enough?}{\cterm{Gap}{how far the best question is ahead of the second best.}\cterm{Margin of uncertainty}{$\epsilon$, how much of that gap could be due to chance.}}
+\centering
+\begin{tikzpicture}
+% bar length = value times 20 cm
+\foreach \y/\n/\gap/\eps/\gl/\el/\col/\ico/\dec in {0/100/3.48/5.68/0.17/0.28/coursered/hourglass-half/wait, -1.3/200/3.30/4.02/0.17/0.20/coursered/hourglass-half/wait, -2.6/300/3.48/3.28/0.17/0.16/coursegreen/check/split on A} {
+  \node[tile, fill=white, draw=\col, thick, anchor=north west, minimum width=13.4cm, minimum height=1.15cm] at (0,\y) {};
+  \node[font=\footnotesize\bfseries, text=courseblue] at (1.15,\y-0.575) {$n = \n$};
+  \node[anchor=east, font=\tiny\bfseries, text=courseblue] at (3.6,\y-0.33) {gap};
+  \node[anchor=east, font=\tiny\bfseries, text=coursegold!65!black] at (3.6,\y-0.82) {margin};
+  \evbar{3.75}{\y-0.33}{\gap}{courseblue}{\gl}
+  \evbar{3.75}{\y-0.82}{\eps}{coursegold}{\el}
+  \node[chip, fill=\col, minimum width=2.6cm, font=\scriptsize\bfseries] at (11.85,\y-0.575) {\faIcon{\ico}\ \dec};
+}
+\node[anchor=north west, font=\tiny\itshape, text=coursegray] at (0,-3.82) {illustrative counts; bars drawn to scale, margin for $\delta = 10^{-7}$; the test runs every 100 readings};
+\keyidea{-4.3}{The gap stays about the same; the margin shrinks with more readings. Split when the blue bar is longer than the gold one.}
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
+\begin{cframe}{Worked example (4/4): the leaf splits}{\cterm{Majority-class prediction}{a leaf answers with the most frequent class among the examples it has counted.}}
+\centering
+\begin{tikzpicture}
+\node[anchor=west, font=\tiny\bfseries, text=coursegray] at (0,0.1) {BEFORE: ONE LEAF};
+\node[tile, fill=white, draw=coursegray, thick, anchor=north west, minimum width=3.9cm, minimum height=1.5cm] at (0,-0.15) {};
+\node[font=\scriptsize\bfseries, text=courseblue] at (1.95,-0.5) {300 readings};
+\fill[coursered] (0.35,-1.25) rectangle (1.95,-0.9);
+\fill[coursegreen] (1.95,-1.25) rectangle (3.55,-0.9);
+\draw[arrowgold, line width=1.4pt] (4.1,-0.9) -- (5.2,-0.9) node[midway, above, font=\tiny\bfseries] {split};
+\node[anchor=west, font=\tiny\bfseries, text=coursegreen] at (5.4,0.1) {AFTER: ONE QUESTION AND TWO LEAVES};
+\node[chip, minimum width=3.9cm, minimum height=0.75cm] at (9.4,-0.65) {\faIcon{thermometer-half}\ temperature low?};
+\draw[arrowgray] (9.4,-1.05) -- (7.35,-1.9) node[midway, above left, font=\scriptsize\bfseries] {yes};
+\draw[arrowgray] (9.4,-1.05) -- (11.45,-1.9) node[midway, above right, font=\scriptsize\bfseries] {no};
+\foreach \x/\col/\ico/\ttl/\cut in {5.4/coursered/exclamation-triangle/predict faulty/2.50, 9.5/coursegreen/check-circle/predict normal/0.70} {
+  \node[tile, fill=\col!8, draw=\col, thick, anchor=north west, minimum width=3.9cm, minimum height=1.75cm] at (\x,-1.95) {};
+  \node[font=\scriptsize\bfseries, text=\col] at (\x+1.95,-2.35) {\faIcon{\ico}\ \ttl};
+  \fill[coursered] (\x+0.35,-3.05) rectangle (\x+0.35+\cut,-2.7);
+  \fill[coursegreen] (\x+0.35+\cut,-3.05) rectangle (\x+3.55,-2.7);
+  \node[font=\tiny, text=coursegray] at (\x+1.95,-3.4) {78\% of its readings};
+}
+\node[tileblue, anchor=north west, minimum width=4.6cm, minimum height=1.75cm, text width=4.3cm, align=left, font=\scriptsize] at (0,-1.95) {{\bfseries\color{courseblue}\faIcon{redo-alt}\ What happens next.} New readings go to one of the two leaves, which counts and tests again.};
+\keyidea{-4.2}{The tree predicts at every moment, and grows one statistically justified split at a time.}
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
+\begin{cframe}{A tree that grows with the stream}{\cterm{Grace period}{the number of observations a leaf receives between two split attempts.}}
+\centering
+\begin{tikzpicture}
+\node[anchor=north west, inner sep=0pt] at (0,0.1) {\includegraphics[width=13.4cm]{images/class29_hoeffding_tree.pdf}};
+\keyidea{-4.55}{The model is usable from the start and refines its decision regions only where the accumulated evidence justifies a split.}
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
+\begin{cframe}{Main algorithms for data streams}{\cterm{\texttt{learn\_one}}{River's update from a single observation.}\cterm{\texttt{partial\_fit}}{scikit-learn's incremental update from a mini-batch.}}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{5pt}
+\rowcolors{2}{courseice}{white}
+\begin{tabular}{@{}>{\leavevmode\bfseries\color{courseblue}}p{2.9cm}>{\raggedright\arraybackslash}p{5.8cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}
+\rowcolor{courseblue}
+\multicolumn{1}{@{}l}{\color{white}\bfseries Task and family} & \leavevmode\color{white}\bfseries\faIcon{stream}\ River & \leavevmode\color{white}\bfseries\faIcon{cubes}\ scikit-learn (\texttt{partial\_fit})\\
+\faIcon{chart-line}\ Linear models & \texttt{LogisticRegression}, \texttt{LinearRegression} & \texttt{SGDClassifier}, \texttt{SGDRegressor}, \texttt{Perceptron}\\
+\faIcon{percentage}\ Naive Bayes & \texttt{GaussianNB}, \texttt{MultinomialNB} & \texttt{GaussianNB}, \texttt{MultinomialNB}\\
+\faIcon{map-marker-alt}\ Neighbours & \texttt{KNNClassifier} (window of recent examples) & --\\
+\faIcon{code-branch}\ Trees & \texttt{HoeffdingTreeClassifier}, \texttt{HoeffdingAdaptiveTreeClassifier} & --\\
+\faIcon{tree}\ Ensembles & \texttt{ARFClassifier} (adaptive random forest) & --\\
+\faIcon{brain}\ Neural networks & -- (see the companion library \texttt{deep-river}) & \texttt{MLPClassifier}, \texttt{MLPRegressor}\\
+\faIcon{project-diagram}\ Clustering & \texttt{KMeans}, \texttt{CluStream}, \texttt{DenStream}, \texttt{DBSTREAM} & \texttt{MiniBatchKMeans}, \texttt{Birch}\\
+\faIcon{exclamation-triangle}\ Anomaly detection & \texttt{HalfSpaceTrees}, \texttt{OneClassSVM} & \texttt{SGDOneClassSVM}\\
+\faIcon{search}\ Drift detection & \texttt{ADWIN}, \texttt{PageHinkley}, \texttt{KSWIN} & --\\
+\end{tabular}
+
+\vspace{4pt}
+\begin{tikzpicture}
+\keyidea{0}{River is built for streams, one observation at a time; scikit-learn offers incremental training for some estimators, without built-in drift handling.}
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
+\begin{cframe}{The stream mining toolbox}{\cterm{Micro-cluster}{a compact summary (count, sums, sums of squares) of nearby observations, later grouped into clusters.}}
+\centering
+\begin{tikzpicture}
+\infotile{0}{0}{6.6}{1.65}{tileblue}{courseblue}{tags}{Classification and regression}{Online linear models, Naive Bayes, Hoeffding trees, adaptive random forests.}
+\infotile{6.8}{0}{6.6}{1.65}{tileblue}{courseblue}{project-diagram}{Clustering}{CluStream and DenStream maintain micro-clusters; old ones fade or are discarded.}
+\infotile{0}{-1.82}{6.6}{1.65}{tileblue}{courseblue}{exclamation-triangle}{Anomaly detection}{Half-Space Trees and running statistics score each observation on arrival.}
+\infotile{6.8}{-1.82}{6.6}{1.65}{tileblue}{courseblue}{list-ol}{Frequent items}{Count--min sketch and Space-Saving find the most frequent elements.}
+\node[tile, fill=courseice, anchor=north west, minimum width=13.4cm, minimum height=0.75cm, text width=13.0cm, align=left, font=\scriptsize] at (0,-3.68) {{\bfseries\color{courseblue}\faIcon{toolbox}\ Software.} River (Python), MOA (Java), and capymoa (Python on top of MOA).};
+\keyidea{-4.65}{Every method answers the same question: what is the smallest state that still supports the answer we need?}
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
+% ================================================================== PART 3
+\sectiondivider{3}{Concept drift}{random}{stream algorithms keep a bounded state, and choose what to remember and what to forget.}{$\bullet$\ Definition: virtual and real drift\\[3pt]$\bullet$\ Four temporal patterns of drift\\[3pt]$\bullet$\ Drift in the two running cases}
+
 \begin{cframe}{Virtual versus real drift}{\cterm{Error stream}{the sequence of prediction errors, available once the labels arrive.}}
 \centering
 \begin{tikzpicture}
-\node[anchor=north west, inner sep=0pt] at (0.6,0.1) {\includegraphics[width=12.2cm]{images/class19_virtual_real_drift.pdf}};
-\node[anchor=north west, font=\tiny\itshape, text=coursegray] at (0.6,-3.7) {illustrative synthetic data};
-\node[tilegold, anchor=north west, minimum width=4.35cm, minimum height=1.25cm, text width=4.05cm, align=left, font=\scriptsize] at (0,-4.0) {{\bfseries\color{courseblue}Virtual.} The inputs move; the class of each point is unchanged, and so is the boundary.};
-\node[tilered, anchor=north west, minimum width=4.35cm, minimum height=1.25cm, text width=4.05cm, align=left, font=\scriptsize] at (4.52,-4.0) {{\bfseries\color{courseblue}Real.} The same inputs now belong to the other class: the boundary itself is wrong.};
-\node[tileblue, anchor=north west, minimum width=4.35cm, minimum height=1.25cm, text width=4.05cm, align=left, font=\scriptsize] at (9.05,-4.0) {{\bfseries\color{courseblue}Consequence.} Input monitoring detects virtual drift; real drift requires the labels.};
+\node[anchor=north west, inner sep=0pt] at (0,0.1) {\includegraphics[width=13.4cm]{images/class29_virtual_real_drift.pdf}};
+\node[tilegold, anchor=north west, minimum width=4.35cm, minimum height=1.25cm, text width=4.05cm, align=left, font=\scriptsize] at (0,-4.4) {{\bfseries\color{courseblue}Virtual.} The inputs move; the class of each point is unchanged, and so is the boundary.};
+\node[tilered, anchor=north west, minimum width=4.35cm, minimum height=1.25cm, text width=4.05cm, align=left, font=\scriptsize] at (4.52,-4.4) {{\bfseries\color{courseblue}Real.} Same inputs, but the true boundary moved: some change class and the model errs on them.};
+\node[tileblue, anchor=north west, minimum width=4.35cm, minimum height=1.25cm, text width=4.05cm, align=left, font=\scriptsize] at (9.05,-4.4) {{\bfseries\color{courseblue}Consequence.} Input monitoring detects virtual drift; real drift requires the labels.};
 \end{tikzpicture}
 \coursefooter
 \end{cframe}
@@ -181,8 +511,8 @@
 \coursefooter
 \end{cframe}
 
-% ================================================================== PART 3
-\sectiondivider{3}{Detection}{search}{drift is a change of $P(\mathbf{x})$, of $P(y \mid \mathbf{x})$, or of both, and it unfolds suddenly, gradually, incrementally, or recurrently.}{$\bullet$\ How ADWIN decides that a mean has changed\\[3pt]$\bullet$\ ADWIN on the pasteurization stream\\[3pt]$\bullet$\ Detectors and drift reports together}
+% ================================================================== PART 4
+\sectiondivider{4}{Detection}{search}{drift is a change of $P(\mathbf{x})$, of $P(y \mid \mathbf{x})$, or of both, and it unfolds suddenly, gradually, incrementally, or recurrently.}{$\bullet$\ How ADWIN decides that a mean has changed\\[3pt]$\bullet$\ ADWIN on the pasteurization stream\\[3pt]$\bullet$\ Detectors and drift reports together}
 
 \begin{cframe}{How ADWIN works}{\cterm{ADWIN}{adaptive windowing (Bifet and Gavald\`a, 2007): a change detector with a window of variable length.}\cterm{Hoeffding bound}{a bound on how far a sample mean can lie from its expectation, with a given confidence.}}
 \centering
@@ -197,10 +527,10 @@
 \draw[decorate, decoration={brace, amplitude=4pt, mirror}, thick, courseblue] (0,-0.75) -- (5.38,-0.75) node[midway, below=5pt, font=\scriptsize] {$W_0$: older, $n_0$ values, mean $\hat{\mu}_{W_0}$};
 \draw[decorate, decoration={brace, amplitude=4pt, mirror}, thick, coursered] (5.5,-0.75) -- (9.18,-0.75) node[midway, below=5pt, font=\scriptsize] {$W_1$: recent, $n_1$ values, $\hat{\mu}_{W_1}$};
 \node[tileblue, anchor=north west, minimum width=3.95cm, minimum height=1.45cm, text width=3.7cm, align=left, font=\scriptsize] at (9.45,0.05) {{\bfseries\color{courseblue}Decision.} If the two means differ by at least $\varepsilon_{\mathrm{cut}}$, a change is detected and $W_0$ is dropped.};
-\node[tilegold, anchor=north west, minimum width=13.4cm, minimum height=1.25cm, text width=12.8cm, align=center] at (0,-1.6) {$|\hat{\mu}_{W_0} - \hat{\mu}_{W_1}| \ge \varepsilon_{\mathrm{cut}}, \qquad \varepsilon_{\mathrm{cut}} = \sqrt{\frac{1}{2m}\ln\frac{4}{\delta'}}, \qquad m = \frac{1}{1/n_0 + 1/n_1}, \qquad \delta' = \frac{\delta}{n}$};
-\infotile{0}{-3.0}{6.6}{1.6}{tileblue}{courseblue}{sliders-h}{The confidence parameter $\delta$}{It controls the false-alarm rate; here $\delta = 0.002$.}
-\infotile{6.8}{-3.0}{6.6}{1.6}{tilegreen}{coursegreen}{expand-alt}{An adaptive window}{It grows while the stream is stable; it shrinks at a change.}
-\keyidea{-4.75}{A statistically grounded trigger for retraining or resetting, instead of a fixed schedule.}
+\node[tilegold, anchor=north west, minimum width=13.4cm, minimum height=1.35cm, text width=12.8cm, align=center, inner sep=2pt] at (0,-1.58) {$|\hat{\mu}_{W_0} - \hat{\mu}_{W_1}| \ge \varepsilon_{\mathrm{cut}}, \qquad \varepsilon_{\mathrm{cut}} = \sqrt{\frac{1}{2m}\ln\frac{4}{\delta'}}, \qquad m = \frac{1}{1/n_0 + 1/n_1}, \qquad \delta' = \frac{\delta}{n}$\\[3pt]\mbox{\scriptsize $\hat{\mu}$: the \textbf{average} of the values in a sub-window; here, the mean absolute error of the model.}};
+\infotile{0}{-3.2}{6.6}{1.45}{tileblue}{courseblue}{sliders-h}{The confidence parameter $\delta$}{It controls the false-alarm rate; here $\delta = 0.002$.}
+\infotile{6.8}{-3.2}{6.6}{1.45}{tilegreen}{coursegreen}{expand-alt}{An adaptive window}{It grows while stable; it shrinks at a change.}
+\keyidea{-4.8}{A statistically grounded trigger for retraining or resetting, instead of a fixed schedule.}
 \end{tikzpicture}
 \coursefooter
 \end{cframe}
@@ -228,8 +558,8 @@
 \coursefooter
 \end{cframe}
 
-% ================================================================== PART 4
-\sectiondivider{4}{Adaptation}{sync-alt}{ADWIN detects a change of the mean of the error stream with a controlled false-alarm rate.}{$\bullet$\ Three adaptation strategies, compared on the same stream\\[3pt]$\bullet$\ Batch retraining versus online learning\\[3pt]$\bullet$\ Where to find all of this in the repository}
+% ================================================================== PART 5
+\sectiondivider{5}{Adaptation}{sync-alt}{ADWIN detects a change of the mean of the error stream with a controlled false-alarm rate.}{$\bullet$\ Three adaptation strategies, compared on the same stream\\[3pt]$\bullet$\ Batch retraining versus online learning}
 
 \begin{cframe}{Adaptation strategies compared}{\cterm{Reset loop}{a sequence of resets in which each untrained model triggers the next detection.}\cterm{Warm start}{continuing to train the current model instead of starting from scratch.}}
 \centering
@@ -258,40 +588,8 @@
 \coursefooter
 \end{cframe}
 
-\begin{cframe}{Where to find it in the repository}{\cterm{Scenario}{a reproducible fault injected by the classroom simulator.}}
-\centering
-\begin{tikzpicture}
-\node[anchor=west, font=\tiny\bfseries, text=coursegray] at (0,0.15) {WHERE TO LOOK};
-\node[anchor=west, font=\tiny\bfseries, text=coursegold!65!black] at (4.75,0.15) {WHAT IT SHOWS};
-\node[anchor=west, font=\tiny\bfseries, text=coursegray] at (11.25,0.15) {USED IN};
-\reporow{-0.3}{notebooks/Class8\_Model\_\\Incremental\_learning.ipynb}{River, ADWIN, and Evidently on a weather stream.}{courseblue}{Class 29}
-\reporow{-1.12}{streamlit/pages/App\_Stream.py}{The same pattern as a live dashboard.}{courseblue}{Class 29}
-\reporow{-1.94}{pasteurization/serving.py}{The simulator; \texttt{sensor\_drift} injects a calibration drift.}{coursegreen}{Class 30}
-\reporow{-2.76}{presentations/generate\_\\class30\_figures.py}{An online baseline and ADWIN on five fault scenarios.}{coursegreen}{Class 30}
-\keyidea{-3.8}{Class 30 turns this class into a feature of the challenge application: learn normal behavior online and record drift events.}
-\end{tikzpicture}
-\coursefooter
-\end{cframe}
-
 % ------------------------------------------------------------------ closing
 \section{Wrap-up}\gdef\currentsectionname{Wrap-up}
-\begin{frame}{From this class to the next}
-\centering
-\begin{tikzpicture}
-\foreach \i/\lab/\bg/\fg in {1/Problem/courseice/coursegray, 2/Data/courseice/coursegray, 3/Features/courseice/coursegray, 4/Model/courseblue/white, 5/Interface/courseice/coursegray, 6/Delivery/courseice/coursegray, 7/Monitor/courseblue/white, 8/Evolution/courseblue/white} {
-  \node[rounded corners=3pt, minimum width=1.55cm, minimum height=0.6cm, font=\scriptsize\bfseries, fill=\bg, text=\fg] at ({0.78+(\i-1)*1.68},0) {\lab};
-}
-\node[font=\tiny\bfseries, text=courseblue] at (6.7,-0.52) {THIS CLASS CONNECTS THE MODEL TO MONITORING AND EVOLUTION};
-\foreach \x/\sty/\ico/\ttl/\txt in {0/tileblue/lightbulb/What stays with us/{$\bullet$\ Evaluate prequentially.\\[3pt]$\bullet$\ Detect drift with a statistical test.\\[3pt]$\bullet$\ Define in advance how the model is updated after detection.}, 4.55/tileblue/project-diagram/Use it in your project/{$\bullet$\ Say which drift your system can observe: virtual, real, or both.\\[3pt]$\bullet$\ Report detection delay and false alarms, not only accuracy.}, 9.1/tilegold/arrow-right/Next: Class 30/{\textbf{Pasteurization Challenge, Session 3.}\\[3pt]A second change request: the application learns normal behavior online and records drift events.}} {
-  \node[\sty, anchor=north west, minimum width=4.3cm, minimum height=3.8cm] at (\x,-0.95) {};
-  \badge{\x+0.65}{-1.6}{courseblue}{\ico}
-  \node[anchor=west, text width=3.0cm, align=left, font=\small\bfseries, text=courseblue] at (\x+1.2,-1.6) {\ttl};
-  \node[anchor=north west, text width=3.9cm, align=left, font=\scriptsize] at (\x+0.2,-2.25) {\txt};
-}
-\node[tilegold, fill=white, anchor=north west, minimum width=13.4cm, minimum height=0.95cm, text width=12.6cm, align=left, font=\footnotesize] at (0,-5.0) {{\bfseries\goldink\faIcon{route}\ Course thread.} The data-generating process changes over time; a deployed model needs a statistical way of noticing it.};
-\end{tikzpicture}
-\coursefooter
-\end{frame}
 
 % ------------------------------------------------------------------ references
 \begin{frame}{Papers and materials}
@@ -300,6 +598,18 @@
 \refrow{0}{2.35}{random}{Concept drift}{Gama, J., \v{Z}liobait\.{e}, I., Bifet, A., Pechenizkiy, M., and Bouchachia, A. (2014). A survey on concept drift adaptation. \emph{ACM Computing Surveys}, 46(4), 44:1--44:37.\\Lu, J., Liu, A., Dong, F., Gu, F., Gama, J., and Zhang, G. (2019). Learning under concept drift: a review. \emph{IEEE Transactions on Knowledge and Data Engineering}, 31(12), 2346--2363.}
 \refrow{-2.35}{2.05}{search}{Detection}{Bifet, A. and Gavald\`a, R. (2007). Learning from time-changing data with adaptive windowing. \emph{Proceedings of the SIAM International Conference on Data Mining}, 443--448.\\Gama, J., Sebasti\~ao, R., and Rodrigues, P. P. (2013). On evaluating stream learning algorithms. \emph{Machine Learning}, 90(3), 317--346.}
 \refrow{-4.4}{1.15}{stream}{Software}{Montiel, J. et al. (2021). River: machine learning for streaming data in Python. \emph{Journal of Machine Learning Research}, 22(110), 1--8.\\Documentation: \href{https://riverml.xyz/latest/}{River}; \href{https://docs.evidentlyai.com/}{Evidently}.}
+\end{tikzpicture}
+\coursefooter
+\end{frame}
+
+\begin{frame}{Papers and materials: stream mining}
+\centering
+\begin{tikzpicture}
+\refrow{0}{1.15}{book}{Textbook}{Bifet, A., Gavald\`a, R., Holmes, G., and Pfahringer, B. (2018). \emph{Machine Learning for Data Streams with Practical Examples in MOA}. MIT Press.}
+\refrow{-1.15}{1.15}{toolbox}{Framework}{Bifet, A., Holmes, G., Kirkby, R., and Pfahringer, B. (2010). MOA: massive online analysis. \emph{Journal of Machine Learning Research}, 11, 1601--1604.}
+\refrow{-2.3}{1.15}{code-branch}{Trees}{Domingos, P. and Hulten, G. (2000). Mining high-speed data streams. \emph{Proceedings of ACM SIGKDD}, 71--80.}
+\refrow{-3.45}{1.7}{th}{Summaries}{Vitter, J. S. (1985). Random sampling with a reservoir. \emph{ACM Transactions on Mathematical Software}, 11(1), 37--57.\\Cormode, G. and Muthukrishnan, S. (2005). An improved data stream summary: the count-min sketch and its applications. \emph{Journal of Algorithms}, 55(1), 58--75.}
+\refrow{-5.15}{1.7}{project-diagram}{Unsupervised}{Aggarwal, C. C., Han, J., Wang, J., and Yu, P. S. (2003). A framework for clustering evolving data streams. \emph{Proceedings of VLDB}, 81--92.\\Tan, S. C., Ting, K. M., and Liu, T. F. (2011). Fast anomaly detection for streaming data. \emph{Proceedings of IJCAI}, 1511--1516.}
 \end{tikzpicture}
 \coursefooter
 \end{frame}

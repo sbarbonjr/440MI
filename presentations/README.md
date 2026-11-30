@@ -10,8 +10,8 @@ This directory contains the 36-class lecture sequence for the course `440MI / 30
 ## Files
 
 - `common.tex`: shared Beamer styling and macros
-- `common_visual.tex`: optional visual layer (tiles, Font Awesome icons via `fontawesome5`, progress-strip section dividers, glossary footer strip) used by the Class 22, 23, 25, 26, 27, and 28 decks
-- `generate_class20_figures.py`, `generate_class22_figures.py`, `generate_class23_figures.py`, `generate_class25_figures.py`, `generate_class27_figures.py`, `generate_class28_figures.py`, `generate_class30_figures.py`: regenerate the figures of those decks into `images/` (the Class 22, 23, 25, 27, and 28 figures are synthetic or schematic and say so on their face; the Class 30 figure and scenario table are computed from the classroom simulator in `pasteurization/serving.py`)
+- `common_visual.tex`: optional visual layer (tiles, Font Awesome icons via `fontawesome5`, progress-strip section dividers, glossary footer strip) used by the Class 22, 23, 25, 26, 27, 28, and 29 decks
+- `generate_class20_figures.py`, `generate_class22_figures.py`, `generate_class23_figures.py`, `generate_class25_figures.py`, `generate_class27_figures.py`, `generate_class28_figures.py`, `generate_class29_figures.py`, `generate_class30_figures.py`: regenerate the figures of those decks into `images/` (the Class 22, 23, 25, 27, and 28 figures are synthetic or schematic and say so on their face; the Class 29 figures are computed or schematic on seeded synthetic data; the Class 30 figure and scenario table are computed from the classroom simulator in `pasteurization/serving.py`)
 - `class01_intro_course.tex` to `class36_presentation_proposals.tex`: lecture decks, numbered in delivery order
 
 Classes 21 and 24 are intervention sessions. Class 25 contains the course's agile tools and good-practices material, which the two-session pasteurization requirements practice puts to work: Session 1 is Class 26 and Session 2 is Class 28, with Class 27 (MLOps foundations and continuous training) in between.
