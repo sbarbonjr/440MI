@@ -5,6 +5,10 @@ Streamlit dashboard for pasteurization process sensors.
 Reads from the classroom pasteurization simulator through its SSE /stream
 endpoint. The public Render deployment is the default; a local or alternative
 deployment can still be selected from the sidebar.
+
+Session 3 (Class 30) adds the scenario selector, an online baseline and ADWIN per
+steady state, drift events distinct from threshold alerts, a diagnosis, and a
+replay test of the five scenarios. The monitoring logic is in drift_monitor.py.
 """
 
 import streamlit as st
@@ -12,10 +16,19 @@ import streamlit.components.v1 as components
 import pandas as pd
 import requests
 import json
+import sys
 import time
 import plotly.graph_objects as go
+from dataclasses import asdict
+from pathlib import Path
 from urllib.parse import quote
 from plotly.subplots import make_subplots
+
+APP_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(APP_DIR))
+from drift_monitor import DELTA, SCENARIOS, STEADY_STATES, Monitor, run_replay  # noqa: E402
+
+DRIFT_LOG = APP_DIR / "drift_events.jsonl"
 
 
 DEFAULT_SIMULATOR_URL = "https://four40mi-pasteurization-simulator.onrender.com"
@@ -242,8 +255,21 @@ team = st.sidebar.text_input("Team identifier", st.session_state.get("team", "da
 st.session_state.simulator_url = simulator_url
 st.session_state.team = team
 
+st.sidebar.header("🧪 Session 3 monitor")
+mode = st.sidebar.radio("Mode", ["Live stream", "Replay test"],
+                        help="Replay tests are fast and reproducible; the live stream is for demonstration.")
+scenario = st.sidebar.selectbox(
+    "Scenario", SCENARIOS,
+    help="Changing the scenario reconnects the stream and keeps the learned baseline: the fault 'arrives'.",
+)
+delta = st.sidebar.select_slider(
+    "ADWIN sensitivity δ", options=[0.0001, 0.0005, 0.001, 0.002, 0.01, 0.05], value=DELTA,
+    help="Smaller δ: fewer false alarms, longer delay. Changing it restarts the live monitor.",
+)
+
 # The service controls speed with one global clock, so teams remain synchronized.
-STREAM_URL = f"{simulator_url.rstrip('/')}/stream?team={quote(team or 'dashboard', safe='')}"
+STREAM_URL = (f"{simulator_url.rstrip('/')}/stream?team={quote(team or 'dashboard', safe='')}"
+              f"&scenario={scenario}")
 
 st.sidebar.markdown(f"**Connected to:** `{STREAM_URL}`")
 st.sidebar.caption("The simulator uses one shared process clock for every team.")
@@ -251,6 +277,141 @@ with st.sidebar.expander("Stream contract", expanded=False):
     st.write("Transport: Server-Sent Events (SSE)")
     st.write("Event: `sensor-reading`")
     st.link_button("Open schema", f"{simulator_url.rstrip('/')}/schema")
+
+# -----------------------------
+# SESSION 3: MONITOR VIEWS
+# -----------------------------
+@st.cache_data(ttl=600, show_spinner=False)
+def fetch_batch(base_url: str, name: str) -> list[dict]:
+    """One complete batch from /replay."""
+    response = requests.get(f"{base_url.rstrip('/')}/replay", params={"scenario": name}, timeout=90)
+    response.raise_for_status()
+    return response.json()
+
+
+def records_table(records: list) -> pd.DataFrame:
+    return pd.DataFrame([asdict(record) for record in records])
+
+
+def residual_figure(monitor: Monitor) -> go.Figure:
+    """Residual of T per steady state, with the ADWIN detections."""
+    fig = go.Figure()
+    data = pd.DataFrame(monitor.residuals)
+    if not data.empty:
+        for state in STEADY_STATES:
+            part = data[data["state"] == state]
+            fig.add_trace(go.Scatter(x=part["reading"], y=part["residual"], mode="markers",
+                                     marker={"size": 4, "color": STATE_COLORS[state]}, name=state))
+        found = data[data["drift"]]
+        fig.add_trace(go.Scatter(x=found["reading"], y=found["residual"], mode="markers",
+                                 marker={"size": 13, "symbol": "triangle-down", "color": "#111827"},
+                                 name="Drift event"))
+    fig.update_layout(height=330, margin={"l": 25, "r": 25, "t": 25, "b": 35},
+                      xaxis_title="Readings seen by the monitor", yaxis_title="Residual of T (°C)",
+                      uirevision="residuals")
+    return fig
+
+
+def render_monitor(monitor: Monitor, key: str) -> None:
+    """Diagnosis, learned baselines, residuals, and the two record types."""
+    st.info(f"**Diagnosis:** {monitor.diagnosis()}")
+    counts = st.columns(3)
+    counts[0].metric("Drift events", len(monitor.drift_events))
+    counts[1].metric("Threshold alerts", len(monitor.alerts))
+    counts[2].metric("Missing T readings", monitor.missing)
+    st.dataframe(monitor.state_summary(), hide_index=True, use_container_width=True)
+    st.plotly_chart(residual_figure(monitor), use_container_width=True, key=f"residuals-{key}")
+    left, right = st.columns(2)
+    with left:
+        st.markdown("**Drift events** · for Maintenance or Quality: investigate, do not intervene")
+        if monitor.drift_events:
+            st.dataframe(records_table(monitor.drift_events[::-1]), hide_index=True, use_container_width=True)
+        else:
+            st.caption("No drift event.")
+    with right:
+        st.markdown("**Threshold alerts** · for the operator")
+        if monitor.alerts:
+            st.dataframe(records_table(monitor.alerts[::-1]), hide_index=True, use_container_width=True)
+        else:
+            st.caption("No threshold alert.")
+
+
+def replay_row(name: str, result: dict, monitor: Monitor) -> dict:
+    drift_text = ", ".join(f"{s} {n}" for s, n in sorted(result["first_drift"].items(), key=lambda x: x[1]))
+    return {
+        "Scenario": name,
+        "First threshold alert": "none" if result["first_alert"] is None else str(result["first_alert"]),
+        "First drift event per state": drift_text or "none",
+        "False drift events": result["false_events"],
+        "Missing T": monitor.missing,
+        "Diagnosis": monitor.diagnosis(),
+    }
+
+
+def replay_page() -> None:
+    state_card.empty()    # there is no live process state in a replay
+    st.subheader("Replay test")
+    st.caption("Nominal batches followed by batches of a scenario, processed by a fresh monitor. "
+               "Offsets are readings after the onset of the fault.")
+    columns = st.columns(2)
+    n_nominal = columns[0].number_input("Nominal batches", 1, 30, 10)
+    n_faulty = columns[1].number_input("Scenario batches", 1, 30, 10)
+    buttons = st.columns(2)
+    run_one = buttons[0].button(f"Run {scenario}", type="primary", use_container_width=True)
+    run_all = buttons[1].button("Run all five scenarios", use_container_width=True)
+    if not (run_one or run_all):
+        return
+
+    names = SCENARIOS if run_all else (scenario,)
+    rows, results = [], {}
+    try:
+        with st.spinner("Replaying…"):
+            nominal = fetch_batch(simulator_url, "nominal")
+            for name in names:
+                monitor, result = run_replay(nominal, fetch_batch(simulator_url, name),
+                                             int(n_nominal), int(n_faulty), delta)
+                rows.append(replay_row(name, result, monitor))
+                results[name] = (monitor, result)
+    except requests.exceptions.RequestException as error:
+        st.error(f"Replay error: {error}")
+        return
+
+    matrix = pd.DataFrame(rows)
+    st.dataframe(matrix, hide_index=True, use_container_width=True)
+    st.download_button("Download the scenario matrix (CSV)", matrix.to_csv(index=False),
+                       file_name="scenario_matrix.csv", mime="text/csv", on_click="ignore")
+
+    st.markdown("**Acceptance tests** (SRS v3)")
+    if "sensor_drift" in results:
+        result = results["sensor_drift"][1]
+        first = min(result["first_drift"].values(), default=None)
+        passed = first is not None and first < 2 * result["batch_length"]
+        (st.success if passed else st.error)(
+            f"TC-15 / FR-12 {'passed' if passed else 'failed'}: first drift event on sensor_drift "
+            f"{'never' if first is None else f'after {first} readings'} (limit: two batches).")
+    false_events = max(result["false_events"] for _, result in results.values())
+    enough = n_nominal >= 10
+    if not enough:
+        st.warning("TC-16 / NFR-06 not evaluated: it requires at least ten nominal batches.")
+    else:
+        (st.success if false_events == 0 else st.error)(
+            f"TC-16 / NFR-06 {'passed' if false_events == 0 else 'failed'}: "
+            f"{false_events} drift events in {int(n_nominal)} nominal batches.")
+
+    if not run_all:
+        render_monitor(results[scenario][0], "replay")
+
+
+if mode == "Replay test":
+    replay_page()
+    st.stop()
+
+# The live monitor survives reruns and scenario changes, so the baseline is kept.
+if "monitor" not in st.session_state or st.session_state.monitor.delta != delta:
+    st.session_state.monitor = Monitor(delta=delta)
+    st.session_state.last_event_id = -1
+if st.sidebar.button("Reset monitor", help="Forget baselines, detectors, and records; warm up again."):
+    st.session_state.monitor = Monitor(delta=delta)
 
 # -----------------------------
 # PARAMETERS
@@ -308,6 +469,19 @@ if st.sidebar.button("Reset graph", help="Clear the locally displayed history; t
     st.rerun()
 
 metric_placeholder = st.empty()
+st.subheader("Online baseline and drift detection")
+st.caption("Learn the baseline on `nominal`, then select a fault scenario. Hold has 19 readings per batch, "
+           "so its detector needs a second batch to start. Records are also appended to "
+           f"`{DRIFT_LOG.name}`.")
+if st.session_state.monitor.drift_events:
+    st.download_button(
+        "Download drift events (JSON Lines)",
+        "".join(json.dumps(asdict(e)) + "\n" for e in st.session_state.monitor.drift_events),
+        file_name="drift_events.jsonl", on_click="ignore")
+monitor_placeholder = st.empty()
+with monitor_placeholder.container():
+    render_monitor(st.session_state.monitor, "initial")
+
 st.subheader("Live sensor trends")
 st.caption("The browser appends SSE samples directly to the charts; it does not redraw the dashboard for each point.")
 render_live_sensor_component(STREAM_URL)
@@ -333,6 +507,7 @@ with st.expander("Interactive analysis", expanded=False):
 # -----------------------------
 data_gen = stream_data(STREAM_URL)
 last_render = 0.0
+render_count = 0
 
 for sample in data_gen:
     st.session_state.current_state = sample.get("state", "Unknown")
@@ -351,6 +526,14 @@ for sample in data_gen:
 
     st.session_state.data = df
 
+    # Every reading reaches the monitor once, even if a reconnection repeats it.
+    if sample["event_id"] > st.session_state.last_event_id:
+        st.session_state.last_event_id = sample["event_id"]
+        event, _ = st.session_state.monitor.process(sample)
+        if event is not None:
+            with DRIFT_LOG.open("a") as log:
+                log.write(json.dumps(asdict(event)) + "\n")
+
     # Read every event but redraw less frequently so the dashboard keeps up
     # with the shared stream without accumulating an artificial delay.
     if time.monotonic() - last_render < REFRESH_INTERVAL:
@@ -365,4 +548,7 @@ for sample in data_gen:
         metric_columns[3].metric("Visible samples", f"{len(df)} / {MAX_POINTS}")
 
     table_placeholder.dataframe(df.tail(12), hide_index=True, use_container_width=True)
+    render_count += 1
+    with monitor_placeholder.container():
+        render_monitor(st.session_state.monitor, f"live-{render_count}")
     last_render = time.monotonic()

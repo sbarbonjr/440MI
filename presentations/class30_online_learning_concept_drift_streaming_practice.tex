@@ -99,6 +99,39 @@
 \coursefooter
 \end{cframe}
 
+% ------------------------------------------------------------------ algorithms
+\begin{cframe}{From the request to the algorithms}{\cterm{Incremental mean}{a mean updated by each reading, storing no history.}\cterm{Test-then-train}{test, then learn.}}
+\centering
+\begin{tikzpicture}
+\foreach \x/\w/\lab in {0/3.0/TASK, 3.15/5.4/ALGORITHM, 8.7/4.7/IMPLEMENTATION} {
+  \node[chip, anchor=north west, minimum width=\w cm, minimum height=0.45cm, font=\tiny\bfseries] at (\x,0) {\lab};
+}
+\foreach \y/\col/\task/\alg/\impl in {-0.6/courseblue/Online learning/{Incremental mean, one per steady state}/{\texttt{river.stats.Mean}}, -1.45/courseblue/Drift detection/{ADWIN on the residual $r_t = T_t - \hat{\mu}_{s}$}/{\texttt{river.drift.ADWIN(delta=0.002)}}, -2.3/coursegold/New record type/{None: a data structure}/{\texttt{dataclass DriftEvent}}, -3.15/coursegreen/Diagnosis/{None learned: a rule on \emph{where} drift appears}/{\texttt{if} statements on the set of states}} {
+  \node[tile, fill=white, draw=\col, thick, anchor=north west, minimum width=3.0cm, minimum height=0.72cm, font=\scriptsize\bfseries, text=courseblue, inner sep=2pt] at (0,\y) {\task};
+  \node[tile, fill=courseice, anchor=north west, minimum width=5.4cm, minimum height=0.72cm, font=\scriptsize, inner sep=2pt] at (3.15,\y) {\alg};
+  \node[tile, fill=courseice, anchor=north west, minimum width=4.7cm, minimum height=0.72cm, font=\scriptsize, inner sep=2pt] at (8.7,\y) {\impl};
+}
+\keyidea{-4.2}{Only two tasks need a streaming algorithm; the rest is design. The code is in the backup slides.}
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
+% ------------------------------------------------------------------ using the record
+\begin{cframe}{Using the drift event}{\cterm{Serialization}{an object written as text.}\cterm{JSON Lines}{a file with one object per line.}}
+\centering
+\begin{tikzpicture}
+\stepcard{0}{1}{plus-circle}{coursegreen}{Create}{\texttt{process} returns a \texttt{DriftEvent}, or \texttt{None} when there is no drift.}
+\stepcard{3.62}{2}{archive}{courseblue}{Store}{Keep it in a list and append it to \texttt{drift\_events.jsonl}: evidence for test TC-15.}
+\stepcard{7.23}{3}{stethoscope}{courseblue}{Diagnose}{Pass the set of drifted states to \texttt{diagnose}.}
+\stepcard{10.85}{4}{table}{coursegold}{Show}{One table row per record in the Streamlit application.}
+\foreach \x in {2.72,6.33,9.95} {\draw[arrowgold] (\x,-0.42) -- (\x+0.7,-0.42);}
+\node[anchor=west, font=\tiny\bfseries, text=coursegray] at (0,-4.05) {FIRST LINE OF \texttt{drift\_events.jsonl}};
+\node[tile, fill=courseice, anchor=north west, minimum width=13.4cm, minimum height=0.5cm, font=\ttfamily\tiny, inner sep=3pt] at (0,-4.25) {\{"batch": "R-11", "state": "Discharge", "time": 248.0, "signal": "T", "detector": "ADWIN", "delta": 0.002\}};
+\keyidea{-4.95}{One record feeds the log, the diagnosis, and the interface. Your decision: who acknowledges an event?}
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
 % ================================================================== PART 1
 \sectiondivider{1}{Stream}{stream}{the application consumes the live stream and applies fixed, state-aware rules.}{$\bullet$\ The stream contract for this session: endpoints and fault scenarios\\[3pt]$\bullet$\ The batch the simulator repeats, and its steady states}
 
@@ -137,6 +170,22 @@
 \infotile{9.05}{-1.55}{4.35}{1.75}{tileblue}{courseblue}{snowflake}{Discharge}{T = 4.4 $\pm$ 0.05\,°C over 111 readings.}
 \node[tile, fill=courseice, anchor=north west, minimum width=13.4cm, minimum height=0.85cm, text width=13.0cm, align=left, font=\scriptsize] at (0,-3.42) {{\bfseries\color{courseblue}\faIcon{clock}\ Shared global clock.} Every client receives the same reading at the same instant; a client that connects in the middle of a batch starts in the current state, not in Idle.};
 \keyidea{-4.35}{In a steady state a single number summarizes normal behavior, and a deviation from it is meaningful. This is why the monitor of this session starts from the steady states.}
+\end{tikzpicture}
+\coursefooter
+\end{cframe}
+
+\begin{cframe}{Replay or stream?}{\cterm{Server-sent events}{a protocol in which the server keeps pushing messages over one HTTP connection.}\cterm{Global clock}{one time reference shared by all clients.}}
+\centering
+\begin{tikzpicture}
+\foreach \x/\w/\lab in {0/2.8/, 2.95/5.15/\texttt{/replay}, 8.25/5.15/\texttt{/stream}} {
+  \ifx\relax\lab\relax\else\node[chip, anchor=north west, minimum width=\w cm, minimum height=0.42cm, font=\scriptsize\bfseries] at (\x,0) {\lab};\fi
+}
+\foreach \y/\row/\a/\b in {-0.5/Delivery/{The whole batch at once}/{One reading at a time (SSE)}, -1.03/Duration/{Immediate}/{About 41\,s per batch (8 readings/s)}, -1.56/Start/{Always at the beginning (Idle)}/{At the current point of the global clock}, -2.09/\texttt{batch\_id}/{Always \texttt{"template"}}/{\texttt{B-000001}, \texttt{B-000002}, \dots}, -2.62/\texttt{timestamp}/{0 to 328}/{Global simulated time}, -3.15/Use/{Tests}/{Demonstration}} {
+  \node[chip, fill=courseice, text=courseblue, anchor=north west, minimum width=2.8cm, minimum height=0.45cm, font=\scriptsize\bfseries, inner sep=2pt] at (0,\y) {\row};
+  \node[tile, fill=white, draw=coursegreen!70, thick, anchor=north west, minimum width=5.15cm, minimum height=0.45cm, font=\scriptsize, inner sep=2pt] at (2.95,\y) {\a};
+  \node[tile, fill=white, draw=courseblue!60, thick, anchor=north west, minimum width=5.15cm, minimum height=0.45cm, font=\scriptsize, inner sep=2pt] at (8.25,\y) {\b};
+}
+\warning{-3.8}{exclamation-triangle}{Testing with replay.}{One batch gives no normal period: concatenate nominal and faulty batches and number them in the client. Repeated batches are identical, noise included, and the \texttt{sensor\_drift} bias restarts at 0\,°C in each one.}
 \end{tikzpicture}
 \coursefooter
 \end{cframe}
@@ -250,11 +299,11 @@
 \foreach \x/\w/\lab in {0/1.0/ID, 1.16/2.85/REQUIREMENT, 4.17/3.55/ACCEPTANCE CRITERION, 7.88/2.0/IMPLEMENTATION, 10.04/2.0/TEST EVIDENCE, 12.2/1.2/STATUS} {
   \node[chip, anchor=north west, minimum width=\w cm, minimum height=0.4cm, font=\tiny\bfseries] at (\x,0) {\lab};
 }
-\foreach \x/\w/\txt in {0/1.0/{{\bfseries FR-12}}, 1.16/2.85/{The application shall raise a drift event when the T residual of a steady state changes.}, 4.17/3.55/{After ten nominal batches, \texttt{sensor\_drift} yields a drift event within two batches, with batch, state, signal, detector.}, 7.88/2.0/{Baseline and detector module}, 10.04/2.0/{TC-15: replay log and screenshot}} {
+\foreach \x/\w/\txt in {0/1.0/{{\tiny\bfseries FR-12}}, 1.16/2.85/{The application shall raise a drift event when the T residual of a steady state changes.}, 4.17/3.55/{After ten nominal batches, \texttt{sensor\_drift} yields a drift event within two batches, with batch, state, signal, detector.}, 7.88/2.0/{Baseline and detector module}, 10.04/2.0/{TC-15: replay log and screenshot}} {
   \node[tile, fill=white, draw=coursegreen!70, thick, anchor=north west, minimum width=\w cm, minimum height=1.95cm, text width={(\w-0.25)*1cm}, align=left, font=\scriptsize, inner sep=3pt] at (\x,-0.5) {\txt};
 }
 \node[tilegreen, anchor=north west, minimum width=1.2cm, minimum height=1.95cm, font=\scriptsize\bfseries, text=coursegreen] at (12.2,-0.5) {\faIcon{check}\ Passed};
-\foreach \x/\w/\txt in {0/1.0/{{\bfseries NFR-06}}, 1.16/2.85/{No drift event shall be raised on the nominal stream.}, 4.17/3.55/{Zero drift events in ten nominal batches after warm-up.}, 7.88/2.0/{Warm-up and $\delta = 0.002$}, 10.04/2.0/{TC-16: replay log}} {
+\foreach \x/\w/\txt in {0/1.0/{{\tiny\bfseries NFR-06}}, 1.16/2.85/{No drift event shall be raised on the nominal stream.}, 4.17/3.55/{Zero drift events in ten nominal batches after warm-up.}, 7.88/2.0/{Warm-up and $\delta = 0.002$}, 10.04/2.0/{TC-16: replay log}} {
   \node[tile, fill=white, draw=coursegreen!70, thick, anchor=north west, minimum width=\w cm, minimum height=1.15cm, text width={(\w-0.25)*1cm}, align=left, font=\scriptsize, inner sep=3pt] at (\x,-2.6) {\txt};
 }
 \node[tilegreen, anchor=north west, minimum width=1.2cm, minimum height=1.15cm, font=\scriptsize\bfseries, text=coursegreen] at (12.2,-2.6) {\faIcon{check}\ Passed};
@@ -293,6 +342,145 @@
 \refrow{-3.45}{1.0}{book}{Documentation}{\href{https://riverml.xyz/latest/api/drift/ADWIN/}{River: \texttt{drift.ADWIN}} and \href{https://riverml.xyz/latest/api/stats/Mean/}{\texttt{stats.Mean}}.\\WHATWG. \href{https://html.spec.whatwg.org/multipage/server-sent-events.html}{HTML Living Standard: Server-sent events}. \ \href{https://docs.streamlit.io/}{Streamlit documentation}.}
 \refrow{-4.45}{0.8}{folder-open}{Course materials}{\texttt{documents/Class26\_Pasteurization\_Monitoring\_Challenge.pdf}; \texttt{pasteurization/serving.py}; \texttt{streamlit/pages/App\_Stream.py}.}
 \end{tikzpicture}
+\coursefooter
+\end{frame}
+
+% ------------------------------------------------------------------ backup: code
+\appendix
+\begin{frame}[fragile]{Backup: the drift record and the diagnosis}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.485\textwidth}
+\begin{lstlisting}[style=coursepython, basicstyle=\ttfamily\fontsize{6.6}{7.6}\selectfont, aboveskip=0pt, belowskip=0pt]
+from dataclasses import dataclass
+import pandas as pd
+from river import drift, stats
+
+STEADY = {"Idle", "Hold", "Discharge"}
+mean = {s: stats.Mean() for s in STEADY}
+adwin = {s: drift.ADWIN(delta=0.002) for s in STEADY}
+
+@dataclass
+class DriftEvent:          # the new record type
+    batch: str
+    state: str
+    time: float
+    signal: str = "T"
+    detector: str = "ADWIN"
+    delta: float = 0.002
+\end{lstlisting}
+\end{column}
+\begin{column}{0.495\textwidth}
+\begin{lstlisting}[style=coursepython, basicstyle=\ttfamily\fontsize{6.6}{7.6}\selectfont, aboveskip=0pt, belowskip=0pt]
+def diagnose(drifted):     # set of states with drift events
+    if drifted == STEADY: return "sensor fault"
+    if len(drifted) == 1: return "process fault (provisional)"
+    if not drifted: return "nominal or coverage gap"
+    return "inconclusive: keep observing"
+
+def process(e):            # called once per reading
+    s, T, event = e["state"], e["T"], None
+    # skip transient states and missing values
+    if s not in STEADY or pd.isna(T):
+        return None
+    if mean[s].n > 20:     # warm-up
+        residual = T - mean[s].get()      # test
+        adwin[s].update(residual)         # detect
+        if adwin[s].drift_detected:
+            event = DriftEvent(e["batch_id"], s,
+                               e["timestamp"])
+    mean[s].update(T)      # train, after the test
+    return event
+\end{lstlisting}
+\end{column}
+\end{columns}
+\coursefooter
+\end{frame}
+
+\begin{frame}[fragile]{Backup: using the drift event}
+\begin{lstlisting}[style=coursepython, basicstyle=\ttfamily\fontsize{6.3}{7.1}\selectfont, aboveskip=0pt, belowskip=0pt]
+import json, requests
+import streamlit as st
+from dataclasses import asdict
+URL = ("https://four40mi-pasteurization-simulator"
+       ".onrender.com/replay")
+def replay(scenario):          # one batch: list of readings
+    return requests.get(URL, params={"scenario": scenario},
+                        timeout=90).json()
+# ten nominal batches, then ten faulty ones
+batches = ([replay("nominal")] * 10
+           + [replay("sensor_drift")] * 10)
+
+drift_log = []
+for k, batch in enumerate(batches, start=1):
+    for e in batch:
+        # replay repeats one batch_id: number the batches
+        event = process({**e, "batch_id": f"R-{k:02d}"})
+        if event is None: continue      # no drift
+        drift_log.append(event)                # 1. keep
+        with open("drift_events.jsonl", "a") as f:
+            f.write(json.dumps(asdict(event)) + "\n") # 2. store
+
+drifted = {ev.state for ev in drift_log}       # 3. diagnose
+print(diagnose(drifted))       # sensor fault
+# 4. show in the Streamlit application
+st.dataframe(pd.DataFrame([asdict(ev) for ev in drift_log]))
+\end{lstlisting}
+\coursefooter
+\end{frame}
+
+\begin{frame}[fragile]{Backup: how the simulator serves replay and stream}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.485\textwidth}
+\begin{lstlisting}[style=coursepython, basicstyle=\ttfamily\fontsize{6.6}{7.6}\selectfont, aboveskip=0pt, belowskip=0pt]
+@app.route("/replay", methods=["GET"])
+def replay():
+    """One complete batch, at once."""
+    try:
+        scenario = _scenario_from_request()
+    except ValueError as exc:     # unknown scenario
+        return jsonify(error=str(exc)), 400
+    df = simulate_scenario(scenario)
+    return Response(df.to_json(orient="records"),
+                    mimetype="application/json")
+
+def _global_sample(df, event_id):
+    """Reading and metadata for one clock tick."""
+    n = len(df)
+    row = df.iloc[event_id % n].copy()
+    row["event_id"] = event_id
+    row["timestamp"] = event_id * DT
+    row["cycle_time"] = (event_id % n) * DT
+    row["batch_id"] = f"B-{event_id // n + 1:06d}"
+    return row
+\end{lstlisting}
+\end{column}
+\begin{column}{0.495\textwidth}
+\begin{lstlisting}[style=coursepython, basicstyle=\ttfamily\fontsize{6.6}{7.6}\selectfont, aboveskip=0pt, belowskip=0pt]
+def event_stream(df):
+    """Send the reading selected by the global clock."""
+    yield ": connected to the simulator\n\n"
+    previous = -1
+    while True:
+        event_id = _global_event_id()   # wall clock
+        if event_id != previous:
+            row = _global_sample(df, event_id)
+            yield (f"id: {event_id}\n"
+                   "event: sensor-reading\n"
+                   f"data: {row.to_json()}\n\n")
+            previous = event_id
+        # sleep until the next tick
+        next_at = (SIMULATION_EPOCH
+                   + (event_id + 1) * DT / DEFAULT_SPEED)
+        time.sleep(max(0.01, next_at - time.time()))
+
+@app.route("/stream", methods=["GET"])
+def stream():       # validation and headers omitted
+    df = simulate_scenario(_scenario_from_request())
+    return Response(event_stream(df),
+                    mimetype="text/event-stream")
+\end{lstlisting}
+\end{column}
+\end{columns}
 \coursefooter
 \end{frame}
 
