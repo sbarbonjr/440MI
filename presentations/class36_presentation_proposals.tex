@@ -1,172 +1,79 @@
 \input{common}
+\input{common_visual}
+\input{project_slide_macros}
 
-\title{Class 36: Proposal Presentations and Course Closing}
-\subtitle{One final session: presentations, peer review, and course recap}
+\title{Class 36: First Artifacts and Course Closing}
 \author{\coursename}
-\date{18 December}
+\date{}
 
 \begin{document}
-
 \frame{\titlepage \coursefooter}
 
-\begin{frame}{Agenda}
-\begin{itemize}
-\item Logistics for today's presentations
-\item What every presentation must cover
-\item Evaluation criteria and rubric
-\item Recap: the course arc, Python to Data-Driven to MLOps
-\item What we are listening for as reviewers
-\item Closing reflections and next steps
-\end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Today is a defense, not a demo}
-\learninggoals{
-\begin{itemize}
-\item Know the time limit, order, and format for today's presentations.
-\item Know exactly what a presentation must cover to be evaluated fairly.
-\item Use the rubric to self-check a presentation before presenting.
-\item See how today's work is the capstone of the full 36-session arc.
-\end{itemize}
-}
-\coursefooter
-\end{frame}
-
-\coursecontextframe
-{Presenting and defending a scoped project plan.}
-{This single final session brings the pitch from Class 34 and the plan from Class 35 before an audience.}
-{Teams presenting a fraud-pattern project should show how their own data and constraints diverge from the class example, not just repeat it.}
-{Teams presenting a pasteurization-pattern project should do the same: use the class case as a template, not a fixed answer.}
-{The course began with a systems view, problem through evolution; today each team shows that arc applied to a project of its own.}
-
-\begin{frame}{Logistics for today}
-\begin{itemize}
-\item Each team presents for 10 minutes, followed by 5 minutes of questions.
-\item Teams present in the posted order; be ready 5 minutes before your slot.
-\item Bring slides plus, if available, a short live or recorded demo; a working screenshot is an acceptable fallback.
-\item If your team is not presenting today, you are still an active reviewer: written feedback is expected from everyone.
-\end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{What every presentation must cover}
-\begin{itemize}
-\item Problem statement and target users, in plain language.
-\item Data source and how it was or will be accessed.
-\item MVP scope, shown or demoed if at all possible.
-\item A glimpse of the milestone sequence and current position in it.
-\item The top two risks and how the team plans to handle them.
-\item One concrete success criterion for the finished project.
-\end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Evaluation criteria}
-\begin{tabularx}{\textwidth}{>{\bfseries}l X}
-Criterion & What reviewers look for \\
-\toprule
-Problem clarity & A specific problem and user, not a vague topic area. \\
-Feasibility & Scope matches the time and data actually available. \\
-Lifecycle coverage & Requirements, delivery, and monitoring are at least sketched, not only modeling. \\
-Risk awareness & Real risks are named, with a plausible response. \\
-Communication & The team can explain choices and answer questions clearly. \\
-\bottomrule
-\end{tabularx}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Recap: the course arc}
+\begin{cframe}{A review, not an exam}{\cterm{Formative review}{feedback meant to improve the work; it carries no points.}}
 \centering
-\begin{tikzpicture}[node distance=0.9cm and 1cm]
-\node[flowbox] (py) {Python\\Classes 1--12};
-\node[flowbox, right=of py] (dd) {Data-Driven\\Classes 13--20};
-\node[flowbox, right=of dd] (ml) {MLOps\\Classes 21--36};
-\node[accentbox, below=1.1cm of dd] (project) {Your project};
-\draw[arrow] (py) -- (dd);
-\draw[arrow] (dd) -- (ml);
-\draw[arrow] (py) -- (project);
-\draw[arrow] (dd) -- (project);
-\draw[arrow] (ml) -- (project);
+\begin{tikzpicture}
+\card{0}{0}{6.7}{2.7}{tileblue}{folder-open}{Each team shows}{The one-page pitch\\ SSD sections 1 and 2 (draft)\\ Sprint 1 backlog\\ The repository with its README}
+\card{7.0}{0}{6.7}{2.7}{tileblue}{clock}{Format}{10 minutes of presentation, 5 of questions. Individual proposals follow the same format. The others write one question and one suggestion.}
+\keyidea{-3.2}{Showing what is still undecided gets you better feedback than hiding it.}
 \end{tikzpicture}
-\vspace{0.4em}
-\begin{itemize}
-\item Every block you sat through is supposed to show up somewhere in what you present today.
-\end{itemize}
-\coursefooter
+\end{cframe}
+
+\begin{frame}{What we will ask of each artifact}
+\renewcommand{\arraystretch}{1.45}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\bfseries}p{2.8cm}L}
+\rowcolor{courseblue}\thead{Artifact} & \thead{Questions}\\
+Pitch & Who decides what with the output? Does the first version fit in three sprints?\\
+SSD: problem & What are the targets? What does a wrong answer cost? What is the baseline?\\
+SSD: data & Have you loaded it? What can be wrong with it? Could information leak?\\
+Backlog & Does each item have an owner and an acceptance criterion?\\
+Repository & Can someone else run something from the README?\\
+\end{tabularx}
 \end{frame}
 
-\begin{frame}{What we are listening for as reviewers}
-\begin{itemize}
-\item Clarity: could someone outside this course understand the problem in one sentence?
-\item Honesty: does the team acknowledge what is not yet working or not yet known?
-\item Defensibility: can choices be justified, even if a reviewer disagrees with them?
-\end{itemize}
-\coursefooter
+\begin{cframe}{Compare with the model project}{\cterm{Review criterion}{the question a reviewer uses to accept or return an item.}}
+\centering
+\begin{tikzpicture}
+\card{0}{0}{4.4}{2.9}{tileblue}{bullseye}{Problem}{BatchGuard names the user, the decision and four numeric targets.}
+\card{4.65}{0}{4.4}{2.9}{tileblue}{database}{Data}{It states the source, the faults, the imperfections, and that the data are synthetic.}
+\card{9.3}{0}{4.4}{2.9}{tileblue}{tasks}{Backlog}{Items are small, owned, and end in a file or a test.}
+\keyidea{-3.4}{Compare the level of detail, not the content.}
+\end{tikzpicture}
+\end{cframe}
+
+\begin{frame}{After today}
+\begin{enumerate}
+\item Record the feedback and what you will change: the first entry of your sprint record.
+\item Run Sprints 1 to 6, one record each.
+\item Complete the three documents as the system evolves.
+\item Submit PDFs and repository link 7 days before your exam date.
+\item Prepare to be questioned on any of the three documents.
+\end{enumerate}
 \end{frame}
 
-\begin{frame}{What your project repo should show today}
-\repoactivity{
-\begin{itemize}
-\item A README describing the problem, data, and how to run what exists so far.
-\item A dependency file, such as `requirements.txt`, matching what the code actually uses.
-\item At least one runnable entry point, even if it only runs a baseline or a stub service.
-\end{itemize}
-This is the same repo hygiene the course has used throughout, now applied to your own project.
-}
-\coursefooter
-\end{frame}
+\begin{frame}{The course in one view}
+\centering
+\begin{tikzpicture}[node distance=1cm]
+\node[flowbox, minimum width=3.4cm] (a) {Python\\ \scriptsize Classes 1--12};
+\node[flowbox, minimum width=3.4cm, right=of a] (b) {Data-driven\\ \scriptsize Classes 13--19};
+\node[flowbox, minimum width=3.4cm, right=of b] (c) {SE and MLOps\\ \scriptsize Classes 20--36};
+\node[accentbox, minimum width=3.4cm, below=of b] (d) {Your project};
+\draw[arrow] (a) -- (b); \draw[arrow] (b) -- (c);
+\draw[arrow] (a) |- (d); \draw[arrow] (b) -- (d); \draw[arrow] (c) |- (d);
+\end{tikzpicture}
 
-\begin{frame}{Discussion prompt}
-\begin{block}{Question}
-As an audience member today, write down one question you would want asked of your own project.
-\end{block}
-\begin{itemize}
-\item This turns passive listening into active review.
-\item It also prepares you for the questions your own team will get.
-\end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Closing the course: what should stay with you?}
-\begin{itemize}
-\item Modeling skills are necessary, but requirements, delivery, and monitoring make a dependable system.
-\item The fraud and pasteurization cases were practice settings; your own projects are the outcome.
-\item Keep the habits: write requirements down, test before trusting, and monitor after release.
-\end{itemize}
-\begin{block}{A final question}
-What is one habit from this course you intend to keep using on a project this course never assigned?
-\end{block}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Thank you}
-\begin{itemize}
-\item Thank you for the work, questions, reviews, and project ideas across these 36 sessions.
-\item The course closes with the question it opened with: can the whole system around a model be trusted?
-\item Your plan and today's feedback are the starting point for building and delivering the project.
-\end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Papers and materials}
-\readinglist{
-The three anchor texts for the whole course, useful again while you scope and defend your own project:\
-\href{https://www.pearson.com/en-us/subject-catalog/p/software-engineering/P200000003144/9780137035151}{Sommerville, Software Engineering};\
-\href{https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/}{Chip Huyen, Designing Machine Learning Systems};\
-\href{https://www.oreilly.com/library/view/practical-mlops/9781098103002/}{Practical MLOps}.
-}
-\coursefooter
+\vspace{1em}
+{\small Write requirements down, test before trusting, and monitor after release.}
 \end{frame}
 
 \classclosingframe
 {\begin{itemize}
-\item A good presentation shows a bounded problem, a realistic plan, named risks, and honest status.
-\item The rubric rewards lifecycle thinking, not only a working model.
-\item Reviewing other teams sharpens what you notice about your own project.
+\item A system is trusted when its limits are known.
+\item Plans change; record why.
+\item Review improves work before it is graded.
 \end{itemize}}
-{Your feedback today, given and received, should directly update your milestone plan from Class 35.}
-{This single presentation session applies one format and rubric consistently to every team.}
-{The defended plan closes the loop from Class 34's pitch to a feasible project proposal.}
+{Update backlog and SSD with today's feedback.}
+{Exam: documents, system and oral discussion.}
+{Can the whole system around a model be trusted?}
 
 \end{document}

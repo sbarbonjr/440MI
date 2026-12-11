@@ -65,9 +65,11 @@ The materials in this repository follow a 36-class sequence organized in three m
 31. Model deployment and prediction serving (merged with 32: one session taught by Motognon)
 32. Good practices (Docker, CI/CD) (merged with 31)
 33. Continuous monitoring and scalability
-34. Practical project — brainstorm and definitions
-35. Project requirements and development plan
-36. Proposal presentations and course closing (merged session)
+34. The project and how it is evaluated
+35. Project support
+36. First artifacts and course closing
+
+The [project and exam description](documents/MLOps_Project_Description_2026.pdf) sets the rules, and [model_project/](model_project/) is a complete worked example with documents, six sprint records and code.
 
 The class slides live in [presentations/](presentations/), with both `.tex` sources and compiled PDFs. Classes 21 and 24 are intervention sessions whose material is provided directly for those sessions, rather than authored as course decks in this repository. Classes 27 and 33 flag practical components that do not yet have runnable exercises in this repository (continuous training and monitoring/scalability, respectively).
 
@@ -78,6 +80,7 @@ Class 15 has a [student activity brief](documents/Class15_Encoding_Embedding_Act
 ```text
 .
 ├── documents/         Supporting project documents and case-study material
+├── model_project/     Worked example of a student project (BatchGuard)
 ├── notebooks/         Jupyter notebooks for class exercises and demonstrations
 ├── pasteurization/    Streaming and monitoring example for the pasteurization case
 ├── presentations/     Beamer slide decks for Classes 1-36

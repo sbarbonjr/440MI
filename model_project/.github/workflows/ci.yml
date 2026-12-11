@@ -1,0 +1,19 @@
+# Active when this folder is the root of its own repository, as a team project would be.
+name: ci
+on: [push, pull_request]
+jobs:
+  test-train-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - run: PYTHONPATH=src python -m batchguard.train
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-registry
+          path: models/
+      - run: docker build -t batchguard:${{ github.sha }} .

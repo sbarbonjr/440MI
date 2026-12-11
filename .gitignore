@@ -32,3 +32,6 @@ notebooks/.ipynb_checkpoints/Class18_Scikit_Learn_Modeling_Basics_Titanic-checkp
 
 # Drift records written by the pasteurization dashboard
 streamlit/drift_events.jsonl
+
+# Instructor-only material (exam questions and answer keys)
+private/

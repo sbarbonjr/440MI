@@ -1,211 +1,147 @@
 \input{common}
+\input{common_visual}
+\input{project_slide_macros}
 
-\title{Class 34: Practical Project Brainstorm}
-\subtitle{Session 34 of 36 -- Workshop: Choosing Your Capstone Idea}
+\title{Class 34: The Project and How It Is Evaluated}
 \author{\coursename}
 \date{}
 
 \begin{document}
-
 \frame{\titlepage \coursefooter}
 
-\begin{frame}{Agenda}
-\begin{itemize}
-\item Why planning starts with a bounded idea, not just a good model
-\item Defining problem, users, and scope
-\item Objectives you can actually evaluate
-\item Two project patterns from this repo, and how to propose your own
-\item Idea screening checklist
-\item Workshop deliverable: a one-page project pitch
-\end{itemize}
-\coursefooter
-\end{frame}
+\begin{cframe}{What you will know today}{\cterm{Rubric}{a table that states, for each criterion, what earns which score.}}
+\centering
+\begin{tikzpicture}
+\card{0}{0}{4.4}{2.7}{tileblue}{project-diagram}{The project}{What to build, in which team, and what to hand in.}
+\card{4.65}{0}{4.4}{2.7}{tileblue}{balance-scale}{The evaluation}{Points, criteria, the oral discussion, and the test for individual proposals.}
+\card{9.3}{0}{4.4}{2.7}{tileblue}{box-open}{A model project}{BatchGuard: documents, six sprints and running code.}
+\keyidea{-3.2}{You are evaluated on a system and on the reasons behind it, not on the accuracy of a model.}
+\end{tikzpicture}
+\end{cframe}
 
-\begin{frame}{Planning is part of the engineering work}
-\learninggoals{
-\begin{itemize}
-\item Turn a vague ML idea into a bounded problem statement.
-\item Distinguish MVP scope from stretch goals.
-\item Screen a project idea against feasibility, data availability, and evaluability.
-\item Leave this session with a one-page project pitch.
-\end{itemize}
+\begin{cframe}{The project}{\cterm{ML kernel}{the learned component of a system, online or batch.}}
+\centering
+\begin{tikzpicture}
+\card{0}{0}{6.7}{2.2}{tileblue}{brain}{A data-driven system}{It has a machine learning kernel: recommendation, prediction, classification or forecasting.}
+\card{7.0}{0}{6.7}{2.2}{tileblue}{users}{Team}{Up to five students, three suggested. Roles: Project Manager, Data Scientist, Developer.}
+\card{0}{-2.45}{6.7}{2.2}{tilegold}{user}{Individual proposal}{One student covers all roles, may reduce the system scope, and takes a 10-question MLOps test.}
+\card{7.0}{-2.45}{6.7}{2.2}{tileblue}{compass}{Topic}{Free, with data you can access. Pasteurization data are allowed for a \emph{different} problem than BatchGuard's.}
+\keyidea{-5.0}{Everyone must be able to explain the whole project, not only the part of their role.}
+\end{tikzpicture}
+\end{cframe}
+
+\begin{cframe}{Three documents, one repository}{\cterm{SSD}{System Specification Document: the problem, the requirements and the architecture.}\cterm{Governance}{the rules that decide what changes, who approves it, and how it is undone.}}
+\centering
+\begin{tikzpicture}
+\card{0}{0}{4.4}{4.1}{tileblue}{file-alt}{1. Specification (SSD)}{Problem and KPIs\\ Data specification\\ Functional requirements\\ Non-functional requirements\\ Architecture\\ Risk analysis}
+\card{4.65}{0}{4.4}{4.1}{tileblue}{calendar-alt}{2. Proposal and plan}{Summary and objectives\\ Deliverables\\ Milestones\\ Work Breakdown Structure\\ Sprint plan\\ Ready and Done, resources}
+\card{9.3}{0}{4.4}{4.1}{tileblue}{code-branch}{3. Governance and versioning}{Code, data, model versions\\ CI/CD and automation\\ Registry and experiments\\ Reproducibility\\ Drift detection\\ Incident response}
+\keyidea{-4.5}{Plus the repository (README, code, tests, six sprint records) and a presentation with a demo.}
+\end{tikzpicture}
+\end{cframe}
+
+\begin{cframe}{Six sprints}{\cterm{Increment}{a working, checkable addition to the product at the end of a sprint.}\cterm{Sprint record}{one page: goal, items, evidence, review, retrospective, decisions.}}
+\centering
+\begin{tikzpicture}
+\foreach \x/\y/\n/\ico/\t/\e in {0/0/1/search/{Discovery}/{SSD draft, backlog, repository}, 4.65/0/2/database/{Data pipeline}/{Reproducible dataset, data checks}, 9.3/0/3/brain/{Baseline and model}/{Comparison on held-out data}, 0/-2.1/4/balance-scale/{Governance}/{Registry, quality gate, promotion}, 4.65/-2.1/5/server/{Delivery}/{API or app, tests, CI, container}, 9.3/-2.1/6/heartbeat/{Monitoring and release}/{Drift check, rollback, documents}} {
+  \card{\x}{\y}{4.4}{1.85}{tileblue}{\ico}{Sprint \n: \t}{\e}
 }
-\coursefooter
+\keyidea{-4.3}{A plan that changed and says why is worth more than one that appears to have been followed exactly.}
+\end{tikzpicture}
+\end{cframe}
+
+\begin{frame}{30 points, individual grade}
+\renewcommand{\arraystretch}{1.35}
+\small
+\begin{tabularx}{\textwidth}{Lcl}
+\rowcolor{courseblue}\thead{Component} & \thead{Points} & \thead{Graded}\\
+Document 1: System Specification & 4 & team\\
+Document 2: Proposal and Development Plan & 4 & team\\
+Document 3: Governance and Versioning & 4 & team\\
+Working system, repository, sprint records & 8 & team\\
+\rowcolor{coursegold!15}Oral discussion and presentation & 10 & individual\\
+\end{tabularx}
+
+\vspace{0.6em}
+\begin{itemize}
+\item To pass: at least \textbf{18} in total and at least \textbf{6 of the 10} oral points.
+\item \emph{Cum laude}: full marks and an outstanding discussion.
+\item Documents and repository link are due \textbf{7 days before} the exam date.
+\end{itemize}
 \end{frame}
 
-\coursecontextframe
-{Choosing and scoping a capstone project idea.}
-{This workshop turns the whole course arc, from Python and data-driven methods through MLOps, into the raw material for each team's own project.}
-{The fraud case is used here as a worked example of a bounded, evaluable project pattern, not as a fixed assignment.}
-{The pasteurization case is used the same way: a template for scope, not a required topic.}
-{A good project idea is one you can already imagine requiring, testing, deploying, and monitoring, even before you have built any of it.}
+\begin{cframe}{What earns the points}{\cterm{Baseline}{the simplest reasonable solution, against which a model must justify itself.}\cterm{Quality gate}{limits a model must meet before it may reach production.}}
+\renewcommand{\arraystretch}{1.2}
+\scriptsize
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.1cm}LLL}
+\rowcolor{courseblue}\thead{Criterion} & \thead{Full marks} & \thead{Partial} & \thead{Insufficient}\\
+Problem, KPIs & Specific user and decision; numeric targets & Targets missing or not measurable & Only a topic\\
+Requirements, risks & Testable, traced to a test; responses & Vague or generic & Missing\\
+Plan & Reviewable outputs; Ready and Done in use & Activity labels only & No plan\\
+Governance & Versions linked; gate and rollback shown & Described, not shown & Missing\\
+System & Runs from README; baseline compared; tests pass & Manual fixes; no baseline & Does not run\\
+Sprint records & Six, with evidence and decisions & Without evidence & Written at the end\\
+Oral & Justifies choices and limits everywhere & Own part only & Cannot explain\\
+\end{tabularx}
+\end{cframe}
 
-\begin{frame}{Why planning matters in ML projects}
+\begin{cframe}{The oral discussion}{\cterm{Defence}{explaining and justifying decisions under questions.}}
+\centering
+\begin{tikzpicture}
+\card{0}{0}{4.4}{2.4}{tileblue}{dice}{One document is drawn}{The instructor draws one of the three at random.}
+\card{4.65}{0}{4.4}{2.4}{tileblue}{comments}{You are questioned}{Content, team decisions, tools and methods.}
+\card{9.3}{0}{4.4}{2.4}{tileblue}{question}{You justify}{Choices, alternatives considered, MLOps reasoning.}
+\node[tile, anchor=north west, minimum width=13.7cm, text width=13cm, align=left] at (0,-2.7) {\textbf{Typical questions:} Why this KPI and this target? What would make you roll back? How do you rebuild the model you released? What does your system do badly?};
+\keyidea{-4.0}{You cannot know which document will be drawn, so every member needs all three.}
+\end{tikzpicture}
+\end{cframe}
+
+\begin{frame}{Individual proposals: the 10-question test}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{block}{Format}
 \begin{itemize}
-\item ML systems evolve through data, code, models, interfaces, validation, and operations.
-\item More roles means more handoffs, which means more need for shared artifacts.
-\item A weak idea creates downstream confusion in requirements, evaluation, and release planning.
+\item Ten multiple-choice questions
+\item 20 minutes, closed book
+\item Same day as the oral discussion
+\item At least \textbf{6 correct} to pass the exam
+\item Adds no points
 \end{itemize}
-\begin{block}{Practical claim}
-Planning does not remove uncertainty, but it makes uncertainty visible enough to manage.
 \end{block}
-\coursefooter
-\end{frame}
-
-\begin{frame}{A project summary defines boundaries}
+\column{0.46\textwidth}
+\begin{block}{Topics}
 \begin{itemize}
-\item What problem is being solved?
-\item Who uses or is affected by the result?
-\item What is in scope for this project?
-\item What is intentionally out of scope?
-\item What evidence will convince stakeholders that the project is useful?
+\item ML lifecycle
+\item Versioning of code, data, models
+\item Experiment tracking and registry
+\item Testing and CI/CD
+\item Deployment and containers
+\item Monitoring and drift
+\item Retraining and rollback
 \end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{What a strong project summary should contain}
-\begin{itemize}
-\item Problem statement and target users.
-\item Data sources and expected constraints.
-\item Expected system output: prediction, forecast, alert, or recommendation.
-\item Success criteria tied to technical and user outcomes.
-\item Risks, assumptions, and dependencies.
-\end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Objectives should be specific enough to evaluate}
-\begin{block}{Weak objective}
-Build an ML system for quality control.
 \end{block}
-\begin{block}{Stronger objective}
-Detect abnormal process trajectories from synthetic pasteurization sensor data and expose alerts through a dashboard with traceable event logs.
-\end{block}
-\begin{itemize}
-\item Strong objectives are specific, measurable, relevant, and bounded enough to review.
-\end{itemize}
-\coursefooter
+\end{columns}
 \end{frame}
 
-\begin{frame}{Idea-generation prompts}
-\begin{itemize}
-\item What data do you already have access to, or can realistically get?
-\item What decision would this system actually support, and for whom?
-\item Who would be upset, or put at risk, if this system were confidently wrong?
-\item Which part of the course lifecycle, data, model, interface, delivery, or monitoring, are you most curious to go deep on?
-\end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{A more suitable proposal example}
-\begin{block}{Project}
-Forecast temperature and detect abnormal state transitions in a synthetic pasteurization line.
-\end{block}
-\begin{itemize}
-\item Data source: Flask stream from `pasteurization/serving.py`.
-\item MVP: predict next temperature value and visualize drift alerts.
-\item Stretch goal: state-aware forecasting and alert triage.
-\item Main risks: synthetic realism, label scarcity, and operator-facing thresholds.
-\end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Another project pattern students can defend}
-\begin{block}{Project}
-Fraud scoring as a service for transaction review support.
-\end{block}
-\begin{itemize}
-\item Data source: credit-card fraud dataset and engineered features.
-\item MVP: classify transactions and expose a scoring endpoint.
-\item Stretch goal: threshold tuning plus analyst-facing dashboard.
-\item Risks: class imbalance, false-positive cost, and drift after deployment.
-\end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Or propose your own, in the same shape}
-\begin{itemize}
-\item Data source: where does it come from, and can you actually access it this semester?
-\item MVP: the smallest version that is still a complete pipeline, not just a model.
-\item Stretch goal: the ambitious extension you would attempt only if the MVP lands early.
-\item Main risks: name at least one data risk and one operational risk.
-\end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Idea screening checklist}
-\begin{itemize}
-\item Feasible: can this be built, at MVP scope, with the time and skills available?
-\item Data-available: is there a realistic path to the data, not just a hope for it?
-\item Evaluable: is there a way to say whether it worked?
-\item Lifecycle-complete: can you sketch, even roughly, its requirements, a test, a deployment path, and a monitoring signal?
-\end{itemize}
-\begin{block}{Warning sign}
-If you cannot answer one of these in one sentence, the idea is not ready to pitch yet.
-\end{block}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Common brainstorm traps}
-\begin{itemize}
-\item Too big: the MVP is already a semester of work by itself.
-\item Too vague: ``analyze the data and find insights'' has no defined output.
-\item No data path: the idea depends on data nobody has confirmed access to.
-\item Pure research question: interesting, but there is no system for anyone to use.
-\end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Inspiration already sitting in this repository}
-\repoactivity{
-\begin{itemize}
-\item Notebooks and datasets used across the Python and data-driven blocks are fair game as a starting point, not only the two running cases.
-\item `documents/FraudDetectionAsaService.pdf` and `documents/Forecasting_and_Drift_Pasteurization.pdf` show what a scoped project write-up looks like.
-\item Reusing a case from class does not mean reusing the slides; it means reusing the data access and problem framing as a head start.
-\end{itemize}
-}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Discussion prompt}
-\begin{block}{Question}
-Swap your one-page pitch with another group. What is the first question you would ask them before agreeing this project is well scoped?
-\end{block}
-\begin{itemize}
-\item This rehearses the kind of scrutiny a proposal review will apply later.
-\item It also surfaces blind spots the original team stopped noticing.
-\end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Workshop deliverable: your one-page pitch}
-\begin{itemize}
-\item Problem and target users, in two sentences.
-\item Data source and how you will access it.
-\item MVP scope and one stretch goal.
-\item Two named risks, one data-related and one operational.
-\item One success criterion you could check by the end of the semester.
-\end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Papers and materials}
-\readinglist{
-\href{https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/}{Designing Machine Learning Systems};\
-\href{https://www.productplan.com/glossary/minimum-viable-product/}{Minimum Viable Product guide};\
-\href{https://www.atlassian.com/agile/project-management/epics-stories-themes}{Project planning with epics and stories}.
-}
-\coursefooter
-\end{frame}
+\begin{cframe}{A model project: BatchGuard}{\cterm{Model project}{a worked example of structure and level of detail, not a template to copy.}}
+\centering
+\begin{tikzpicture}
+\card{0}{0}{6.7}{2.2}{tileblue}{bullseye}{The problem}{At the end of a batch: nominal, slow heat-up, hold undershoot, sensor dropout or sensor drift?}
+\card{7.0}{0}{6.7}{2.2}{tileblue}{folder-open}{Where}{\texttt{model\_project/}: three documents, six sprint records, code, tests, container, CI.}
+\card{0}{-2.45}{6.7}{2.2}{tilegreen}{check}{It shows}{A baseline, a rejected model, a promoted one, drift detection and rollback.}
+\card{7.0}{-2.45}{6.7}{2.2}{tilered}{exclamation-triangle}{It admits}{Synthetic data; 16 of 115 drifting probes missed; CI and container not yet executed.}
+\keyidea{-5.0}{The sprint history is simulated for teaching. The metrics come from running the code.}
+\end{tikzpicture}
+\end{cframe}
 
 \classclosingframe
 {\begin{itemize}
-\item A good project idea is bounded, evaluable, has a real data path, and touches the whole lifecycle.
-\item MVP and stretch goals should be written down separately from the start.
-\item Screening an idea against a short checklist catches most scoping mistakes early.
+\item Three documents, one repository, six sprints.
+\item 20 team points, 10 individual points.
+\item Individual proposals add a pass/fail MLOps test.
 \end{itemize}}
-{Keep your one-page pitch; it is the direct input to the development plan built in Class 35.}
-{Class 35 turns your pitch into milestones and a development plan, drawing on the agile tools and good practices from Class 25.}
-{Today's pitch is the first draft of the project that will carry through requirements, delivery, and monitoring for the rest of the course.}
+{Choose team and topic. Write a one-page pitch: problem, user, data, first version, two risks, one measurable success criterion.}
+{Class 35 supports your project: from the pitch to the specification, plan and first sprints.}
+{State what you will build and how you will know that it works.}
 
 \end{document}

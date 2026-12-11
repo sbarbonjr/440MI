@@ -1,0 +1,14 @@
+% Helpers shared by the project decks (Classes 34 to 36). Load after common and common_visual.
+% A card: x y width height style icon title text
+\newcommand{\card}[8]{%
+  \node[#5, anchor=north west, minimum width=#3cm, minimum height=#4cm] at (#1,#2) {};
+  \node[circle, fill=courseblue, text=white, minimum size=0.62cm, inner sep=0pt, font=\footnotesize] at (#1+0.45,#2-0.45) {\faIcon{#6}};
+  \node[anchor=west, text width={(#3-1.1)*1cm}, align=left, font=\footnotesize\bfseries, text=courseblue, inner sep=0pt] at (#1+0.9,#2-0.45) {#7};
+  \node[anchor=north west, text width={(#3-0.35)*1cm}, align=left, font=\scriptsize, inner sep=0pt] at (#1+0.18,#2-0.95) {#8};
+}
+% A gold strip with the key idea: y text
+\newcommand{\keyidea}[2]{%
+  \node[tilegold, anchor=north west, minimum width=13.7cm, minimum height=0.8cm, text width=13cm, align=left, font=\footnotesize] at (0,#1) {{\bfseries\goldink\faIcon{lightbulb}\ Key idea.}\ #2};
+}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\thead}[1]{\color{white}\bfseries #1}

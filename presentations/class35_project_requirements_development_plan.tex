@@ -1,199 +1,119 @@
 \input{common}
+\input{common_visual}
+\input{project_slide_macros}
 
-\title{Class 35: Project Requirements and Development Plan}
-\subtitle{Session 35 of 36 -- MLOps Block}
+\title{Class 35: Project Support}
 \author{\coursename}
-\date{18 December}
+\date{}
 
 \begin{document}
-
 \frame{\titlepage \coursefooter}
 
-\begin{frame}{Agenda}
-\begin{itemize}
-\item From pitch to requirements: reconnecting to Class 22's practice
-\item Deliverables mapped to the full lifecycle
-\item Work Breakdown Structure and milestone sequencing
-\item Sprint and timeline thinking
-\item Definition of Ready and Definition of Done
-\item Risk register for ML projects
-\end{itemize}
-\coursefooter
-\end{frame}
+\begin{cframe}{Goals for today}{\cterm{Clinic}{a working session in which teams get feedback on their own material.}}
+\centering
+\begin{tikzpicture}
+\card{0}{0}{4.4}{2.7}{tileblue}{filter}{Screen the idea}{Is it bounded, feasible and measurable?}
+\card{4.65}{0}{4.4}{2.7}{tileblue}{route}{Start the documents}{From the pitch to SSD, plan and first sprints.}
+\card{9.3}{0}{4.4}{2.7}{tileblue}{tools}{Avoid the traps}{What went wrong in BatchGuard, and the fix.}
+\keyidea{-3.2}{Leave with a problem statement, a data source you have opened, and a Sprint 1 backlog.}
+\end{tikzpicture}
+\end{cframe}
 
-\begin{frame}{Planning is part of the engineering work}
-\learninggoals{
-\begin{itemize}
-\item Turn a scoped project pitch into a milestone sequence and Work Breakdown Structure.
-\item Map deliverables onto the full lifecycle: data, model, interface, delivery, and monitoring.
-\item Write Definition of Ready and Definition of Done criteria the team will actually use.
-\item Build a lightweight risk register with concrete responses.
-\end{itemize}
-}
-\coursefooter
-\end{frame}
+\begin{cframe}{Screen your pitch}{\cterm{MVP}{the smallest version that is still a complete pipeline.}}
+\centering
+\begin{tikzpicture}
+\card{0}{0}{6.7}{2.0}{tileblue}{user}{Decision}{Who decides what with the output? What does a wrong answer cost?}
+\card{7.0}{0}{6.7}{2.0}{tileblue}{database}{Data}{Have you already loaded a sample? Are you allowed to use it?}
+\card{0}{-2.25}{6.7}{2.0}{tileblue}{ruler}{Evaluation}{Which number, on which data, says that it works?}
+\card{7.0}{-2.25}{6.7}{2.0}{tileblue}{clock}{Size}{Does the MVP fit in the first three sprints?}
+\keyidea{-4.6}{If you cannot answer one of the four in one sentence, the idea is not ready.}
+\end{tikzpicture}
+\end{cframe}
 
-\coursecontextframe
-{Project planning as lifecycle design.}
-{Class 34's pitch becomes a real project only once it has milestones, deliverables, and a way to tell whether work is ready or done; the agile tools of Class 25 (boards, estimation, reviews) are how a team tracks that plan.}
-{In the fraud case, planning means sequencing data work, baseline modeling, service exposure, deployment checks, and monitoring criteria.}
-{In the pasteurization case, planning means sequencing sensor understanding, forecasting or alerting logic, dashboard integration, and drift response design.}
-{The course thread is that a coherent project plan should already reflect the full lifecycle, not only the modeling step.}
+\begin{cframe}{From topic to specification}{\cterm{KPI}{key performance indicator: a measured value with a target.}}
+\centering
+\begin{tikzpicture}
+\node[tilered, anchor=north west, minimum width=13.7cm, text width=13cm, align=left] at (0,0) {{\bfseries Weak.} ``Monitor the pasteurizer with AI.''};
+\node[tilegreen, anchor=north west, minimum width=13.7cm, text width=13cm, align=left] at (0,-0.9) {{\bfseries Better.} ``When a batch ends, tell the quality operator whether it looks nominal or shows one of four faults.''};
+\card{0}{-2.0}{6.7}{2.2}{tileblue}{bullseye}{Targets}{Process-fault recall at least 0.95; false alarms at most 0.05; macro F1 above fixed rules.}
+\card{7.0}{-2.0}{6.7}{2.2}{tileblue}{ban}{Out of scope}{Controlling equipment, certifying food safety, real-time alerts, authentication.}
+\keyidea{-4.5}{Write the target before choosing the algorithm.}
+\end{tikzpicture}
+\end{cframe}
 
-\begin{frame}{From your Class 34 pitch to this plan}
-\begin{itemize}
-\item Your MVP becomes the first few milestones; your stretch goal becomes a later, optional milestone.
-\item Your two named risks become the first two rows of today's risk register.
-\item Your success criterion becomes the definition of done for the final milestone.
-\end{itemize}
-\coursefooter
-\end{frame}
+\begin{cframe}{Requirements you can test}{\cterm{Traceability}{the link from a need to a requirement, its implementation and its test.}}
+\renewcommand{\arraystretch}{1.35}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{6.2cm}L}
+\rowcolor{courseblue}\thead{Requirement in BatchGuard} & \thead{Test that proves it}\\
+Reject an incomplete batch, naming the cause & \texttt{test\_incomplete\_batch\_is\_rejected}\\
+Put a model in production only if it passes the gate & \texttt{test\_full\_training\_passes\_the\_gate}\\
+Return to the previous production model & \texttt{test\_promote\_and\_rollback}\\
+Report input drift per feature & \texttt{test\_drift\_detects\_a\_biased\_probe}\\
+\end{tabularx}
 
-\begin{frame}{Milestones and WBS}
-\begin{itemize}
-\item Proposal approval
-\item Data pipeline MVP
-\item Baseline model
-\item Deployable service or dashboard
-\item Monitoring active
-\item Final demonstration
-\end{itemize}
-\begin{block}{WBS reminder}
-Break work into outputs that can be reviewed, not vague activity labels.
+\vspace{0.8em}
+\begin{block}{Check your own}
+If you cannot say how a requirement would fail, rewrite it.
 \end{block}
-\coursefooter
-\end{frame}
+\end{cframe}
 
-\begin{frame}{The WBS is about outputs, not vague activity}
-\begin{itemize}
-\item Good work packages end in something reviewable: cleaned dataset, baseline notebook, API endpoint, dashboard page, monitoring report.
-\item The 100\% rule helps ensure the WBS covers the whole scope without duplication.
-\item If a task cannot be evaluated by an external reviewer, it is often too vague.
-\end{itemize}
-\coursefooter
-\end{frame}
+\begin{cframe}{Sprints 1 and 2: where to start}{\cterm{Definition of Ready}{what an item needs before work starts.}\cterm{Definition of Done}{what must be true before it counts as finished.}}
+\centering
+\begin{tikzpicture}
+\card{0}{0}{6.7}{2.4}{tileblue}{search}{Sprint 1}{Repository and README; SSD problem, KPIs and data; backlog with owners; CI running on an almost empty project.}
+\card{7.0}{0}{6.7}{2.4}{tileblue}{database}{Sprint 2}{Load or generate data by script; check quality; fix the train, validation and test split.}
+\card{0}{-2.65}{6.7}{1.9}{tilegreen}{play}{Ready}{One-sentence outcome, acceptance criterion, owner, data available.}
+\card{7.0}{-2.65}{6.7}{1.9}{tilegreen}{check-double}{Done}{Reviewed pull request, tests pass, runs from the README, documents updated.}
+\keyidea{-4.85}{BatchGuard set up CI in Sprint 5 and ended with it still open. Do it in Sprint 1.}
+\end{tikzpicture}
+\end{cframe}
 
-\begin{frame}{Suggested semester deliverables}
+\begin{cframe}{Traps from the model project}{\cterm{Leakage}{information in training or selection that will not be available in real use.}}
+\centering
+\begin{tikzpicture}
+\card{0}{0}{4.4}{3.5}{tilered}{star}{Every score was 1.0}{The simulated faults were too clean.\\[0.4em] \textbf{Fix:} add probe offset, noise and weaker faults.}
+\card{4.65}{0}{4.4}{3.5}{tilered}{bell}{Good F1, rejected}{False alarms 0.054 against a limit of 0.05.\\[0.4em] \textbf{Fix:} a decision threshold chosen on validation data: 0.038.}
+\card{9.3}{0}{4.4}{3.5}{tilered}{eye}{Test seen too early}{The method changed after the first test result.\\[0.4em] \textbf{Fix:} freeze the test set; report the caveat.}
+\keyidea{-4.0}{A problem you found, explained and fixed is evidence of engineering. Keep it in the sprint record.}
+\end{tikzpicture}
+\end{cframe}
+
+\begin{cframe}{Plan governance from the start}{\cterm{Model registry}{versioned models with their metadata and one pointer to production.}\cterm{Rollback}{returning production to an earlier version.}}
+\centering
+\begin{tikzpicture}[node distance=0.55cm]
+\node[flowbox] (c) {Code\\ \scriptsize Git commit};
+\node[flowbox, right=of c] (d) {Data\\ \scriptsize seed, hash};
+\node[flowbox, right=of d] (m) {Model\\ \scriptsize v002};
+\node[accentbox, right=of m] (g) {Gate\\ \scriptsize limits met?};
+\node[flowbox, right=of g] (p) {Production\\ \scriptsize pointer};
+\foreach \a/\b in {c/d,d/m,m/g,g/p} \draw[arrow] (\a) -- (\b);
+\end{tikzpicture}
+
+\vspace{1em}
+\begin{block}{The question to be able to answer}
+Which code and data produced the model that made this decision, and how do you go back?
+\end{block}
+\end{cframe}
+
+\begin{frame}{Clinic: work on your project}
 \begin{enumerate}
-\item Data understanding and requirement brief.
-\item Baseline model and evaluation report.
-\item Packaged service or dashboard.
-\item CI/CD or reproducibility automation.
-\item Monitoring or drift analysis plan.
+\item Complete the one-page pitch and run the four screening questions on it.
+\item Draft SSD sections 1 and 2: problem, KPIs, data.
+\item Write the Sprint 1 backlog with owners and acceptance criteria.
+\item Create the repository with a README.
+\item Call the instructor with one open decision.
 \end{enumerate}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Deliverables should map to the lifecycle}
-\begin{tabularx}{\textwidth}{>{\bfseries}l X}
-Deliverable & Why it matters \\
-\toprule
-Data pipeline artifact & Makes inputs reproducible and inspectable. \\
-Baseline model & Creates a reference point for later improvement. \\
-Deployable interface & Proves the model can be consumed by users or systems. \\
-Automation artifact & Reduces manual, unrepeatable work. \\
-Monitoring plan & Shows how the system remains trustworthy after release. \\
-\bottomrule
-\end{tabularx}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Sprint and timeline thinking}
-\begin{itemize}
-\item Sprint 0: environment, repo structure, and scope.
-\item Sprint 1: data understanding and requirements.
-\item Sprint 2: baseline modeling.
-\item Sprint 3: serving and integration.
-\item Sprint 4: monitoring and final hardening.
-\end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Milestones reduce risk when they represent decisions}
-\begin{itemize}
-\item Proposal approval means the team has a coherent scope.
-\item Data pipeline MVP means later modeling is grounded in real inputs.
-\item Baseline model means performance can be compared instead of guessed.
-\item Deployable service means integration risk is no longer abstract.
-\item Monitoring active means the project is thinking beyond the demo.
-\end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{DoR and DoD for student teams}
-\begin{columns}[T]
-\column{0.48\textwidth}
-\textbf{Definition of Ready}
-\begin{itemize}
-\item Requirement is written
-\item Data source identified
-\item Acceptance criteria drafted
-\end{itemize}
-\column{0.48\textwidth}
-\textbf{Definition of Done}
-\begin{itemize}
-\item Code runs reproducibly
-\item Result is documented
-\item Test or demo evidence exists
-\end{itemize}
-\end{columns}
-\coursefooter
-\end{frame}
-
-\begin{frame}{A lightweight risk register helps project control}
-\begin{tabularx}{\textwidth}{>{\bfseries}l X}
-Risk & Example response \\
-\toprule
-Data access or quality risk & Define fallback datasets and validation checks. \\
-Model performance risk & Commit to a baseline and threshold review. \\
-Integration risk & Deliver an API or dashboard slice early. \\
-Schedule risk & Separate must-have deliverables from stretch goals. \\
-Governance risk & Document assumptions, versions, and monitoring triggers. \\
-\bottomrule
-\end{tabularx}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Project framing documents already in this repo}
-\repoactivity{
-\begin{itemize}
-\item `documents/FraudDetectionAsaService.pdf` and `documents/FraudDetectionAsaService_presentation.pdf` show a fully written project framing for the fraud case.
-\item `documents/Forecasting_and_Drift_Pasteurization.pdf` shows the same for the pasteurization case.
-\item Use their structure, not their content, as a model for your own plan if your project follows a different idea.
-\end{itemize}
-}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Discussion prompt}
-\begin{block}{Question}
-Which single milestone in your plan is actually a decision point, where the project could be redirected or stopped if things go wrong?
-\end{block}
-\begin{itemize}
-\item This distinguishes a real milestone from a calendar date with a label on it.
-\item It also connects planning back to the risk register: a decision point is where a risk gets checked, not just hoped away.
-\end{itemize}
-\coursefooter
-\end{frame}
-
-\begin{frame}{Papers and materials}
-\readinglist{
-\href{https://proceedings.neurips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf}{Sculley et al. (2015), Hidden Technical Debt};\
-\href{https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/}{Designing Machine Learning Systems};\
-\href{https://www.atlassian.com/agile/project-management/epics-stories-themes}{Project planning with epics and stories};\
-\href{https://www.smartsheet.com/critical-path-method}{Critical path and schedule planning basics}.
-}
-\coursefooter
 \end{frame}
 
 \classclosingframe
 {\begin{itemize}
-\item A strong plan defines outputs, milestones as decision points, and named risks with responses.
-\item Milestones should demonstrate engineering progress, not only analytical activity.
-\item Good project planning anticipates delivery, monitoring, and change from the start.
+\item Bounded problem, measurable target, opened data.
+\item Each requirement has a way to fail.
+\item CI and versioning start in Sprint 1.
 \end{itemize}}
-{This plan, together with the Class 34 pitch, is what each team brings into the proposal presentations.}
-{Class 36 covers the logistics and rubric for the final proposal-presentation session.}
-{Planning is complete only once it can be defended in front of reviewers, which is exactly what the next two sessions are for.}
+{Finish the four artifacts of the clinic.}
+{Class 36 discusses them: 10 minutes per team and 5 of questions.}
+{The first artifacts are drafts; they are there to be changed.}
 
 \end{document}
