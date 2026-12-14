@@ -18,14 +18,16 @@ Build a data-driven system with a **machine learning kernel**, online or batch (
 # 2. What you deliver
 
 1. **Document 1, System Specification Document (SSD),** structured after **IEEE Std 830-1998** (superseded by ISO/IEC/IEEE 29148:2018): *Introduction*, *Overall description*, *Specific requirements*, *Verification* and *Risk analysis*, as in the model project. It must cover: problem definition (business problem, ML formulation, KPIs); data specification (sources, flow, quality, preprocessing); functional requirements; non-functional requirements; architecture (training, validation, deployment, monitoring); risk analysis.
-2. **Document 2, Project Proposal and Development Plan:** project summary (scope, objectives, relevance); deliverables (data pipeline, ML kernel, CI/CD, monitoring); milestones; Work Breakdown Structure; Gantt-style schedule or sprint plan; Definition of Done and Definition of Ready; resources and infrastructure.
+2. **Document 2, Project Proposal and Development Plan:** project summary (scope, objectives, relevance); deliverables (data pipeline, ML kernel, CI/CD, monitoring); milestones; Work Breakdown Structure; Gantt-style schedule or sprint plan; Definition of Done and Definition of Ready; resources and infrastructure; **tools used, including AI assistants, and what each was used for**.
 3. **Document 3, Operational Governance and Versioning:** version control (branching, tagging, versioning of code, data and models); CI/CD and automation; model lifecycle governance (registry, reproducibility, experiment tracking); monitoring and maintenance (drift detection, incident response).
-4. **Repository:** README with start-up instructions, dependency file, source code, tests, and **six sprint records**.
+4. **Repository:** README with start-up instructions, dependency file, source code, tests, and **one sprint record per sprint**.
 5. **Presentation** of the developed project, with a short demonstration.
 
 Documents are submitted as PDF, with the repository link, **seven days before the exam date**.
 
-# 3. Six sprints
+# 3. Sprints
+
+The number and length of the sprints depend on the project: plan as many as it needs and justify the choice in Document 2. The six below are **only an example**.
 
 | Sprint | Focus | Evidence at the end |
 |---|---|---|
@@ -59,7 +61,7 @@ A sprint record has one page: goal, selected backlog items with owner, what was 
 | Plan (D2) | WBS of reviewable outputs; DoR and DoD in use | Activity labels; DoD not applied | No plan |
 | Governance (D3) | Code, data and model versions linked; gate and rollback shown | Described but not demonstrated | Missing |
 | System (repository) | Runs from the README; beats a baseline or explains why not; tests pass | Runs with manual fixes; no baseline | Does not run |
-| Sprint records | Six records with evidence and decisions | Records without evidence | Written at the end, or missing |
+| Sprint records | One record per planned sprint, with evidence and decisions | Records without evidence | Written at the end, or missing |
 | Oral | Justifies choices and limits across the whole project | Describes own part only | Cannot explain the document |
 
 # 5. MLOps fundamentals test (individual proposals only)
@@ -68,7 +70,7 @@ Ten multiple-choice questions, 20 minutes, closed book, taken on the day of the 
 
 # 6. Rules
 
-- State which tools, including AI assistants, you used and for what. You are responsible for every line and every claim.
+- State in Document 2 which tools, including AI assistants, you used and for what. You are responsible for every line and every claim.
 - Report results as measured. A target that was not met, with an analysis, is acceptable; an invented result is not.
 - Label synthetic data as synthetic. Do not publish personal data or credentials.
 
